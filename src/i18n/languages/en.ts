@@ -2,7 +2,7 @@ import type { Translation } from "../translation";
 
 export const en: Translation = {
   siteDescription:
-    "Doa is a one-person business in Kisarazu, Chiba, Japan. It builds web systems and apps to order, and helps with used cars and vehicle registration.",
+    "Doa is a one-person business in Atsugi, Kanagawa, Japan. It builds web systems and apps to order, and helps with used cars and vehicle registration.",
 
   nav: {
     label: "Main",
@@ -27,7 +27,7 @@ export const en: Translation = {
   home: {
     title: "Web systems, used cars and vehicle registration",
     facts: [
-      "Kisarazu, Chiba",
+      "Atsugi, Kanagawa",
       "Founded 2018",
       "Licensed secondhand dealer, qualified invoice issuer (Japan)",
     ],
@@ -264,7 +264,7 @@ export const en: Translation = {
     representative: "Owner",
     representativeName: "Ryuki Maruyama",
     location: "Location",
-    locationValue: "Kisarazu, Chiba, Japan",
+    locationValue: "Atsugi, Kanagawa, Japan",
     founded: "Established",
     foundedValue: "October 2018",
     business: "Business",
@@ -462,6 +462,6 @@ export const en: Translation = {
       },
     ],
     contactTitle: "Contact",
-    contactBody: "Doa (owner: Ryuki Maruyama), Kisarazu, Chiba, Japan",
+    contactBody: "Doa (owner: Ryuki Maruyama), Atsugi, Kanagawa, Japan",
   },
 };
