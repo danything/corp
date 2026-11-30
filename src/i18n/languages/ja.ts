@@ -2,7 +2,7 @@
 
 export const ja = {
   siteDescription:
-    "Doa は千葉県木更津市の個人事業です。Web システム・アプリの受託開発と、中古車や自動車の登録手続きの相談を受けています。",
+    "Doa は神奈川県厚木市の個人事業です。Web システム・アプリの受託開発と、中古車や自動車の登録手続きの相談を受けています。",
 
   nav: {
     label: "メイン",
@@ -29,7 +29,7 @@ export const ja = {
     /** ページの題(<title>)でサイト名に添える */
     title: "Web システムの開発と、中古車・登録手続きの相談",
     /** 名前の上に控えた字で添える事実 */
-    facts: ["千葉県木更津市", "2018年開業", "古物商許可・インボイス登録"],
+    facts: ["神奈川県厚木市", "2018年開業", "古物商許可・インボイス登録"],
     lead: "業務システムや Web アプリを作っています。中古車の売り買いや、貨物登録などの手続きの相談にも乗ります。",
     ctaContact: "お問い合わせ",
     ctaBusiness: "事業内容",
@@ -267,7 +267,7 @@ export const ja = {
     representative: "代表",
     representativeName: "丸山 竜輝（まるやま りゅうき）",
     location: "所在地",
-    locationValue: "千葉県木更津市",
+    locationValue: "神奈川県厚木市",
     founded: "開業",
     foundedValue: "2018年10月",
     business: "事業内容",
@@ -467,6 +467,6 @@ export const ja = {
       },
     ],
     contactTitle: "お問い合わせ先",
-    contactBody: "Doa（代表 丸山 竜輝）・千葉県木更津市",
+    contactBody: "Doa（代表 丸山 竜輝）・神奈川県厚木市",
   },
 };
