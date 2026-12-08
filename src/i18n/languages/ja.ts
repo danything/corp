@@ -446,7 +446,7 @@ export const ja = {
       {
         title: "Cookie とアクセス解析",
         body: [
-          "このサイトはアクセス解析を使っておらず、当方から Cookie は発行しません（Cloudflare Turnstile が動作のために使うことがあります）。表示の明暗を選んだときは、その選択だけをブラウザ（localStorage）に保存します。",
+          "このサイトはアクセス解析を使っていません。当方が使う Cookie は、言語を切り替えたときにその選択を覚える lang だけです（ほかに Cloudflare Turnstile が動作のために使うことがあります）。表示の明暗を選んだときは、その選択だけをブラウザ（localStorage）に保存します。",
         ],
         items: [],
         links: [],
