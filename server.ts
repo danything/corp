@@ -1,6 +1,7 @@
-// doany.io の配信サーバー。Astro が書き出した dist/ を返し、次の 3 つだけを自前でする
+// doany.io の配信サーバー。Astro が書き出した dist/ を返し、次の 4 つだけを自前でする
 // - POST /api/contact: 問い合わせフォーム(server/contact.ts)
 // - GET  /healthz: k8s のプローブ用
+// - GET  /: 日本語より英語などを好む人を /en/ へ 302(server/lang.ts)
 // - dist/ に無いパス: 旧ブログの URL とみなして https://b.doany.io の同じパスへ 301(server/static.ts)
 //
 // 環境変数
@@ -15,6 +16,7 @@ import path from "node:path";
 
 import { type ContactDeps, handleContact } from "./server/contact";
 import { contactFormRenderer } from "./server/contact-page";
+import { shouldRedirectToEnglish, TOP_VARY } from "./server/lang";
 import { RateLimiter } from "./server/rate-limit";
 import { listFiles, resolvePath, serveFile } from "./server/static";
 
@@ -68,6 +70,23 @@ export function createApp(opts: AppOptions) {
         status: 405,
         headers: { Allow: "GET, HEAD" },
       });
+    }
+
+    // トップは言語で振り分ける (server/lang.ts)
+    if (pathname === "/") {
+      if (shouldRedirectToEnglish(req)) {
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: `/en/${url.search}`,
+            Vary: TOP_VARY,
+            "Cache-Control": "private, no-cache",
+          },
+        });
+      }
+      const res = await serveFile(opts.distDir, "/index.html", req);
+      res.headers.set("Vary", TOP_VARY);
+      return res;
     }
 
     const resolved = resolvePath(pathname, url.search, opts.files);

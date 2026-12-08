@@ -441,7 +441,7 @@ export const en: Translation = {
       {
         title: "Cookies and analytics",
         body: [
-          "This site doesn't use analytics, and Doa doesn't set cookies (Cloudflare Turnstile may use them to work). If you choose a colour scheme, only that choice is saved in your browser (localStorage).",
+          "This site doesn't use analytics. The only cookie Doa sets is lang, which remembers your choice when you switch languages (Cloudflare Turnstile may also use cookies to work). If you choose a colour scheme, only that choice is saved in your browser (localStorage).",
         ],
         items: [],
         links: [],

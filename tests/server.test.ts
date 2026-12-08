@@ -424,6 +424,41 @@ describe("配信と転送", () => {
     );
   });
 
+  test("/ は英語を好む人を /en/ へ 302(クエリは残す)", async () => {
+    const res = await app(
+      new Request("http://localhost/?from=card", {
+        headers: { "Accept-Language": "en-US,en;q=0.9" },
+      }),
+    );
+    expect(res.status).toBe(302);
+    expect(res.headers.get("Location")).toBe("/en/?from=card");
+    expect(res.headers.get("Vary")).toContain("Accept-Language");
+    expect(res.headers.get("Vary")).toContain("Cookie");
+  });
+
+  test("/ は日本語・ヘッダ無し・日本語を選んだ人には日本語を返す", async () => {
+    for (const headers of [
+      { "Accept-Language": "ja" },
+      {},
+      { "Accept-Language": "en-US", Cookie: "lang=ja" },
+    ] as Record<string, string>[]) {
+      const res = await app(new Request("http://localhost/", { headers }));
+      expect(res.status).toBe(200);
+      expect(await res.text()).toBe("<h1>Doa</h1>");
+      expect(res.headers.get("Vary")).toContain("Accept-Language");
+      expect(res.headers.get("Vary")).toContain("Accept-Encoding");
+    }
+  });
+
+  test("振り分けは / だけ", async () => {
+    const res = await app(
+      new Request("http://localhost/contact/", {
+        headers: { "Accept-Language": "en-US" },
+      }),
+    );
+    expect(res.status).toBe(200);
+  });
+
   test("/healthz は 200", async () => {
     const res = await app(new Request("http://localhost/healthz"));
     expect(res.status).toBe(200);

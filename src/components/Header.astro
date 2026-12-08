@@ -37,12 +37,23 @@ const links = [
 			})}
 			<li><a class="nav-link" href={site.blog} data-label={text.nav.blog}>{text.nav.blog}</a></li>
 			<li>
-				<a class="nav-link" href={localeUrl(current, other)} hreflang={other} lang={other} data-label={text.nav.switchLang} aria-label={text.nav.switchLangLabel}>{text.nav.switchLang}</a>
+				<a class="nav-link" href={localeUrl(current, other)} hreflang={other} lang={other} data-lang-switch={other} data-label={text.nav.switchLang} aria-label={text.nav.switchLangLabel}>{text.nav.switchLang}</a>
 			</li>
 			<li><ThemeSwitch lang={lang} /></li>
 		</ul>
 	</nav>
 </header>
+
+<script>
+	// 言語を切り替えたら、その言語を Cookie の lang に置く (1 年)。トップ (/) を開いたときにサーバーが
+	// Accept-Language より先にこれを見て、選んだ言語を出す (server/lang.ts)。言語の設定のほかには使わない
+	for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-lang-switch]")) {
+		link.addEventListener("click", () => {
+			const secure = location.protocol === "https:" ? "; Secure" : "";
+			document.cookie = `lang=${link.dataset.langSwitch}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+		});
+	}
+</script>
 
 <style>
 /* ---- ヘッダー (操作の層) ---- */
