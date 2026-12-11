@@ -18,10 +18,10 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/sitemap": "^3.7.8",
     "@sveti/blades": "^3.1.4",
     "@types/bun": "^1.4.5",
-    "astro": "^7.5.0",
+    "astro": "^7.5.1",
     "oxlint": "^1.97.0",
     "typescript": "^6.0.3"
   }
