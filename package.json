@@ -21,7 +21,7 @@
     "@astrojs/sitemap": "^3.7.8",
     "@sveti/blades": "^3.1.4",
     "@types/bun": "^1.4.5",
-    "astro": "^7.5.1",
+    "astro": "^7.5.2",
     "oxlint": "^1.98.0",
     "typescript": "^6.0.3"
   }
