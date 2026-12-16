@@ -177,7 +177,7 @@ export const en: Translation = {
       sonae:
         "sonae with test data: a satellite map of Japan showing coasts under a tsunami advisory and areas under weather warnings, with a list of tsunami, earthquake, earthquake early warning and weather warning reports on the right",
       noren:
-        "The noren storefront: cards with prices for a sample download, a T-shirt picked up at the venue and an admission ticket, with the three steps of buying below",
+        "The noren storefront: the shop name and tagline, then cards with prices for a sample download, a T-shirt picked up at the venue and an admission ticket, and the three steps of buying below",
       worklog:
         "The worklog home page, with a sample timesheet built from Slack and GitHub logs",
       yuzuriha:
