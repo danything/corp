@@ -54,7 +54,7 @@ export const services = [
   { id: "tama", url: "https://ts.doany.io/", legal: false },
 ] as const;
 
-/** 制作実績。文言は languages の works */
+/** 制作実績。文言は languages の works。url の無いもの (提供を終えた worklog) は見出しをリンクにしない */
 export const works = [
   {
     id: "denpa",
@@ -64,6 +64,7 @@ export const works = [
   { id: "noren", url: "https://github.com/5ym/noren" },
   { id: "mado", url: "https://github.com/danything/mado" },
   { id: "aizuchi", url: "https://github.com/danything/aizuchi" },
+  { id: "worklog" },
   {
     id: "yuzuriha",
     url: "https://y.doany.io/",

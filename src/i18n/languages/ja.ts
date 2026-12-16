@@ -181,6 +181,8 @@ export const ja = {
         "sonae の画面。試験用のデータで、日本の衛星写真の地図に津波注意報の海岸と気象の警報の地域が出ていて、右に津波・地震・緊急地震速報・警報の一覧がある",
       noren:
         "noren の商品一覧。見本のダウンロード商品・T シャツ (会場で受け取り)・入場チケットのカードが価格つきで並び、下に購入の流れの 3 段階がある",
+      worklog:
+        "worklog のトップページ。Slack や GitHub のログから作った稼働表のサンプルが出ている",
       yuzuriha:
         "譲葉の画面。日本の衛星写真の地図に物件の数が地域ごとにまとまって出ていて、上に検索の欄、右に件数つきの絞り込みがある",
     },
@@ -197,7 +199,7 @@ export const ja = {
     },
     noren: {
       name: "noren（暖簾）",
-      body: "小さな店や催しで商品を売るための Web アプリです。ダウンロード商品は支払いのあとメールで届け、グッズとチケットは会場で QR を見せて受け取ってもらいます。スタッフ向けには、受け取りと入場の QR 読み取りと、現金・Square での当日販売の画面があり、ログインは OIDC です。ダウンロード販売の noren に、QR での入場受付・受け取り・当日販売をしていた mogiri を統合しました。Bun・SvelteKit・SQLite の 1 つのアプリです。",
+      body: "小さな店や催しで商品を売るための Web アプリです。ダウンロード商品は支払いのあとメールで届け、グッズとチケットは会場で QR を見せて受け取ってもらいます。スタッフ向けには、受け取りと入場の QR 読み取りと、現金・Square での当日販売の画面があり、ログインは OIDC です。ダウンロード販売の noren に、QR での入場受付・受け取り・当日販売をしていた mogiri を統合しました。.NET（ASP.NET Core）の Native AOT と SQLite の 1 つのアプリです。",
     },
     mado: {
       name: "mado（窓）",
@@ -206,6 +208,10 @@ export const ja = {
     aizuchi: {
       name: "aizuchi（相槌）",
       body: "チャットで話しかけると AI が答えるボットです。つなぐ先（Slack）、モデル（Claude）、使う道具（GitHub・OpenProject を読む）を差し替えられます。外部サービスの webhook を受けてチャンネルに流せるので、有料の Slack 連携の代わりにもなります。.NET 10 の Native AOT の 1 つのバイナリで、Helm chart で Kubernetes に置けます。",
+    },
+    worklog: {
+      name: "worklog",
+      body: "Slack・GitHub・GitLab・Backlog・Jira・OpenProject・Redmine の API のログを横断して、日ごとの稼働の開始・終了・休憩・実働を推定し、日報と月末の稼働表の下書きを作るサービスでした。常駐エージェントを入れずに、過去の月にもさかのぼって作れました。2026 年に提供を終えました。",
     },
     yuzuriha: {
       name: "yuzuriha（譲葉）",

@@ -5,11 +5,12 @@ import Logo from "@components/Logo.astro";
 /*
  * 横長の件 (<li>)。左に説明、右に画面 (トップと同じ窓の枠。BrowserFrame) を置く。狭い画面では画面を説明の下に回す。
  * 実績のうち画面を撮れるもの (works) に使う。
- * 見出しのリンクで件全体を押せる。source は件の中のソースのリンク、open は下に添える「サイトを開く」の目印
+ * 見出しのリンクで件全体を押せる (href の無いもの (提供を終えたもの) は見出しをリンクにしない)。
+ * source は件の中のソースのリンク、open は下に添える「サイトを開く」の目印
  */
 interface Props {
 	name: string;
-	href: string;
+	href?: string;
 	body: string;
 	logo?: { src: ImageMetadata; plate?: boolean };
 	source?: { url: string; label: string };
@@ -30,10 +31,10 @@ const { name, href, body, logo, source, open, frame } = Astro.props;
 
 <li class="feature" data-reveal>
 	<div class="feature-text">
-		<h3>{logo && <Logo src={logo.src} plate={logo.plate} />}<a href={href}>{name}</a></h3>
+		<h3>{logo && <Logo src={logo.src} plate={logo.plate} />}{href ? <a href={href}>{name}</a> : name}</h3>
 		<p>{body}</p>
 		{source && <p class="links"><a href={source.url}>{source.label}</a></p>}
-		{open && <p class="feature-open" aria-hidden="true">{open} <span class="host">{new URL(href).host}</span> <span class="arrow">→</span></p>}
+		{open && href && <p class="feature-open" aria-hidden="true">{open} <span class="host">{new URL(href).host}</span> <span class="arrow">→</span></p>}
 	</div>
 	<BrowserFrame {...frame} />
 </li>
@@ -87,7 +88,7 @@ const { name, href, body, logo, source, open, frame } = Astro.props;
   border-radius: inherit;
 }
 
-.feature:hover {
+.feature:has(h3 a):hover {
   background: var(--doa-item-hover);
 }
 
