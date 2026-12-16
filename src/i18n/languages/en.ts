@@ -177,7 +177,9 @@ export const en: Translation = {
       sonae:
         "sonae with test data: a satellite map of Japan showing coasts under a tsunami advisory and areas under weather warnings, with a list of tsunami, earthquake, earthquake early warning and weather warning reports on the right",
       noren:
-        "The noren storefront: cards with prices for a sample download, a T-shirt picked up at the venue and an admission ticket, with the three steps of buying below",
+        "The noren storefront: the shop name and tagline, then cards with prices for a sample download, a T-shirt picked up at the venue and an admission ticket, and the three steps of buying below",
+      worklog:
+        "The worklog home page, with a sample timesheet built from Slack and GitHub logs",
       yuzuriha:
         "Yuzuriha: a satellite map of Japan with property counts grouped by area, a search box on top and filters with counts on the right",
     },
@@ -194,7 +196,7 @@ export const en: Translation = {
     },
     noren: {
       name: "noren (暖簾)",
-      body: "A web app for selling at small shops and events. Downloads are emailed after payment; goods and tickets are picked up at the venue by showing a QR code. Staff get screens for scanning QR codes at pickup and entry, and for counter sales with cash or Square, and sign in with OIDC. It merges the noren download shop with mogiri, which handled QR admission, pickup and counter sales. A single Bun, SvelteKit and SQLite app.",
+      body: "A web app for selling at small shops and events. Downloads are emailed after payment; goods and tickets are picked up at the venue by showing a QR code. Staff get screens for scanning QR codes at pickup and entry, and for counter sales with cash or Square, and sign in with OIDC. It merges the noren download shop with mogiri, which handled QR admission, pickup and counter sales. A single .NET (ASP.NET Core) Native AOT app with SQLite.",
     },
     mado: {
       name: "mado (窓)",
@@ -203,6 +205,10 @@ export const en: Translation = {
     aizuchi: {
       name: "aizuchi (相槌)",
       body: "An AI chat bot. The chat it connects to (Slack), the model (Claude) and its tools (reading GitHub and OpenProject) can each be swapped. It can also take webhooks from other services and post them to a channel, in place of paid Slack integrations. A single .NET 10 Native AOT binary, deployed to Kubernetes with a Helm chart.",
+    },
+    worklog: {
+      name: "worklog",
+      body: "A service that read the API logs of Slack, GitHub, GitLab, Backlog, Jira, OpenProject and Redmine, estimated each day's start, end, breaks and hours worked, and drafted daily reports and the monthly timesheet. With no agent to install, it could also go back to past months. It was shut down in 2026.",
     },
     yuzuriha: {
       name: "yuzuriha (譲葉)",
