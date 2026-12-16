@@ -1,15 +1,15 @@
 ---
 import BrowserFrame from "@components/BrowserFrame.astro";
 import { type Lang, t } from "@i18n/translation";
+import tamaDark from "@/assets/hero/tama-dark.webp";
+import tamaLight from "@/assets/hero/tama-light.webp";
 import todoroku from "@/assets/hero/todoroku.webp";
-import worklogDark from "@/assets/hero/worklog-dark.webp";
-import worklogLight from "@/assets/hero/worklog-light.webp";
 import { services } from "@/config";
 
 /*
  * トップの頭の右 (狭い画面では下) に出す、自社サービスの画面。トップページを 1280×800 で撮ったもの
- * (2 倍の解像度)。worklog は明暗があるので選んだ明暗 (OS か ThemeSwitch) で出し分け、トドロクは明るいほうしか無い。
- * 前に重ねる worklog がページでいちばん大きい絵 (LCP) なので優先して取る (明暗 2 枚のうち見える側だけ。ShotPicture.astro)。後ろのトドロクは遅延でよい
+ * (2 倍の解像度)。tama は明暗があるので選んだ明暗 (OS か ThemeSwitch) で出し分け、トドロクは明るいほうしか無い。
+ * 前に重ねる tama がページでいちばん大きい絵 (LCP) なので優先して取る (明暗 2 枚のうち見える側だけ。ShotPicture.astro)。後ろのトドロクは遅延でよい
  */
 interface Props {
 	lang: Lang;
@@ -31,11 +31,11 @@ const host = (u: string) => new URL(u).host;
 <div class="hero-shots">
 	<BrowserFrame
 		class="shot-front"
-		href={url.worklog}
-		label={host(url.worklog)}
-		src={worklogLight}
-		dark={worklogDark}
-		alt={text.home.shots.worklog}
+		href={url.tama}
+		label={host(url.tama)}
+		src={tamaLight}
+		dark={tamaDark}
+		alt={text.home.shots.tama}
 		sizes={sizes}
 		width={1280}
 		height={800}
