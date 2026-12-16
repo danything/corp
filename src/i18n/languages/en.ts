@@ -38,8 +38,6 @@ export const en: Translation = {
     shots: {
       todoroku:
         "The Todoroku home page, showing the vehicle ledger form with the make, model and engine type filled in",
-      worklog:
-        "The worklog home page, with a sample timesheet built from Slack and GitHub logs",
       tama: "A search for “Prius” in the tama vehicle catalogue: a table of 21 type designations with model name, category, years listed, displacement and fuel economy",
     },
 
@@ -148,8 +146,7 @@ export const en: Translation = {
     },
     services: {
       title: "Own services",
-      summary:
-        "Todoroku for vehicle ledgers, worklog for timesheets, and tama, a vehicle catalogue.",
+      summary: "Todoroku for vehicle ledgers and tama, a vehicle catalogue.",
     },
   },
 
@@ -157,10 +154,6 @@ export const en: Translation = {
     todoroku: {
       name: "Todoroku",
       body: "Vehicle ledgers and registration paperwork. Enter the fields from the vehicle inspection certificate once, and it keeps the inspection, compulsory insurance and tax deadlines, the cost and profit per car (with consumption tax categories), and the steps from purchase through cargo registration to sale in one place. It also prints the weight distribution sheet for structural modifications. It's a tool for people who do their own paperwork; it doesn't file on anyone's behalf.",
-    },
-    worklog: {
-      name: "worklog",
-      body: "Works out each day's start, end, breaks and working time from the API logs of Slack, GitHub, GitLab, Backlog, Jira, OpenProject and Redmine. There's no agent to install, and it can build timesheets for past months.",
     },
     tama: {
       name: "tama vehicle catalogue",
@@ -389,7 +382,7 @@ export const en: Translation = {
     title: "Privacy policy",
     description: "How doany.io handles the personal information it receives.",
     updated: "Established 24 October 2026, revised 27 November 2026",
-    lead: "This policy covers the personal information Doa receives on this site (doany.io). Doa's own services, such as Todoroku and worklog, have their own terms and privacy policies.",
+    lead: "This policy covers the personal information Doa receives on this site (doany.io). Doa's own services, such as Todoroku, have their own terms and privacy policies.",
     sections: [
       {
         title: "What Doa receives",

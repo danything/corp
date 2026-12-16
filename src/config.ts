@@ -51,7 +51,6 @@ export const business = [
  */
 export const services = [
   { id: "todoroku", url: "https://tk.doany.io/", legal: true },
-  { id: "worklog", url: "https://w.doany.io/", legal: true },
   { id: "tama", url: "https://ts.doany.io/", legal: false },
 ] as const;
 
