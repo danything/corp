@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: corp
-          image: ghcr.io/danything/corp:663c9294ff81c5a274fd544f74d1d349172e1ad2
+          image: ghcr.io/danything/corp:0ac71a21324437caa698990c2ca7674a18841e63
           ports:
             - name: http
               containerPort: 8080
