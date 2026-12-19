@@ -1,0 +1,50 @@
+@inherits RazorSlice<CorpPage>
+@implements IUsesLayout<Layout, LayoutModel>
+@* 実績 (/works/ と /en/works/)。自社サービスはトップ (/#services) に置く *@
+@functions {
+	public LayoutModel LayoutModel => new(Model, Model.T.WorksPage.Title, Model.T.WorksPage.Description);
+
+	/// <summary>画面を撮れるものは横長の件にして、説明の隣に画面を置く。Label は窓の帯に出す名前、Dark は暗いときに出す画面</summary>
+	static readonly Dictionary<string, (string Image, string? Dark, string Label, int Width, int Height)> Shots = new()
+	{
+		["denpa"] = ("denpa", null, "denpa", 1600, 900),
+		["sonae"] = ("sonae", null, "sonae", 1280, 720),
+		["noren"] = ("noren-light", "noren-dark", "noren", 2560, 1600),
+		["worklog"] = ("worklog-light", "worklog-dark", "worklog", 2560, 1600),
+		["yuzuriha"] = ("yuzuriha", null, "y.doany.io", 2560, 1600),
+	};
+
+	// 広い画面では件の右の列 (最大 36rem 前後)、狭い画面では幅いっぱい
+	const string Sizes = "(min-width: 860px) 36rem, 90vw";
+}
+@{
+	var p = Model;
+	var t = p.T;
+	var wp = t.WorksPage;
+	// {user}・{org} を GitHub へのリンクにする
+	var others = wp.Others.Split("{user}");
+	var rest = others.Length > 1 ? others[1].Split("{org}") : ["", ""];
+}
+<h1>@wp.Title</h1>
+<section aria-labelledby="works"><h2 id="works">@wp.WorksTitle</h2><ul class="rows">
+@foreach (var w in Site.Works)
+{
+	var name = t.Works[w.Id].Name;
+	var body = t.Works[w.Id].Body;
+	var source = w.Source is null ? null : new LabelUrl { Label = wp.Source, Url = w.Source };
+	if (Shots.TryGetValue(w.Id, out var shot))
+	{
+@await RenderPartialAsync(Feature.Create(new(p, name, w.Url, body, Logo.All.GetValueOrDefault(w.Id), source, new(p, shot.Label, null, shot.Image, shot.Dark, wp.Shots[w.Id], Sizes, shot.Width, shot.Height))))
+	}
+	else
+	{
+@await RenderPartialAsync(Item.Create(new(p, name, w.Url, body, Logo.All.GetValueOrDefault(w.Id), source is null ? null : [source], Row: true)))
+	}
+}
+</ul><p class="muted" data-reveal>@others[0]<a href="@Site.GitHubUser.Url">@Site.GitHubUser.Name</a>@rest[0]<a href="@Site.GitHubOrg.Url">@Site.GitHubOrg.Name</a>@rest[1]</p></section>
+<section aria-labelledby="oss"><h2 id="oss" data-reveal>@wp.OssTitle</h2><p class="lead" data-reveal>@wp.OssLead</p><ul class="rows">
+@foreach (var o in Site.Oss)
+{
+@await RenderPartialAsync(Item.Create(new(p, t.Oss[o.Id].Name, null, t.Oss[o.Id].Body, Logo.All.GetValueOrDefault(o.Id), o.Links, Mono: true, Row: true)))
+}
+</ul></section>

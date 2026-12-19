@@ -1,6 +1,6 @@
 name: Check
 
-# PR でリント (bun lint)・整形 (bun fmt)・型チェック (bun check)・サーバーのテスト(bun test)・ビルドを通す
+# PR で整形と analyzer (dotnet format)・テスト (Dockerfile の test の段) を通す。イメージのビルドは docker.yml
 on:
   pull_request:
     branches: [main]
@@ -14,17 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          bun-version-file: package.json # packageManager の版(Dockerfile の oven/bun と同じ)
-      # astro は Node で動く。ランナーの既定の Node は版が古いことがある (astro 7.4.2 は 22.23.4 以上)
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26.15.1
-          check-latest: true
-      - run: bun install --frozen-lockfile
-      # リント・整形の確かめ・型チェック (bun lint && bun fmt --check && bun check)
-      - run: bun run lint
-      # server.ts のテスト(tests/)
-      - run: bun test
-      - run: bun run build
+          global-json-file: dotnet/global.json
+      # 直さず、差分があれば落とす
+      - run: dotnet format dotnet/Doany.slnx --verify-no-changes
+      # テストは Blades の CSS を置いた後で動かすので Docker の中で
+      - run: docker build --target test .

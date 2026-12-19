@@ -1,5 +1,4 @@
-dist/
-build/
-.astro/
-node_modules/
-.env
+/dotnet/**/bin/
+/dotnet/**/obj/
+# Dockerfile が npm の配布物から置く
+/dotnet/src/Doany/wwwroot/assets/blades*.css

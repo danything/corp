@@ -1,7 +1,2 @@
-node_modules
-dist
-build
-.astro
-.git
-deploy
-.env
+/dotnet/**/bin/
+/dotnet/**/obj/

@@ -1,0 +1,1166 @@
+/* トップ (Home.cshtml) だけで読む */
+
+/* ==== トップの頭とお問い合わせ ==== */
+/*
+ * トップの頭。事実 (所在地・開業・許可) を控えた字で上に添え、名前を大きく。
+ * 広い画面では右に自社サービスの画面を 2 枚重ねて置き、狭い画面では文の下に置く
+ */
+.hero {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 3.5rem);
+  align-items: center;
+  padding-block: clamp(3rem, 12vw, 7rem) clamp(1rem, 4vw, 2.5rem);
+}
+
+@media (min-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    padding-top: clamp(3rem, 8vw, 5rem);
+  }
+}
+
+p.facts {
+  margin-bottom: var(--doa-space-4);
+  color: var(--doa-muted);
+  font-size: var(--doa-text-sm);
+}
+
+.hero h1 {
+  font-size: clamp(3.5rem, 16vw, 7.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin-bottom: var(--doa-space-5);
+}
+
+.hero-lead {
+  max-width: 36rem;
+  font-size: clamp(1.125rem, 2.6vw, 1.375rem);
+  line-height: 1.7;
+  margin-bottom: var(--doa-space-6);
+}
+
+/* 事実・名前・一文・ボタンが順にふわっと入り、画面の 2 枚が続く (頭の自社サービスの画面)。translate なので並びはずれない */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-text > * {
+    animation: rise var(--doa-duration-reveal) var(--doa-ease) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  .hero-text > :nth-child(2) {
+    --i: 1;
+  }
+
+  .hero-text > :nth-child(3) {
+    --i: 2;
+  }
+
+  .hero-text > :nth-child(4) {
+    --i: 3;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--doa-space-3);
+  /*
+   * 縁の光の回るボタン (.ring) があるので、画面の外にある間は描くのをやめる (回り続けると、それだけで CPU を使う)。
+   * content-visibility は中身を並びの箱で切り取る (overflow-clip-margin は Safari が知らない) ので、
+   * キーボードの焦点の線 (外側 2px + 間 2px) が切れないよう、余白で箱を広げて同じだけ負のマージンで戻す。
+   * 描く前の高さの見込みは、狭い画面で 2 段に折り返したときの高さ
+   */
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 7rem;
+  margin: -0.5rem;
+  padding: 0.5rem;
+}
+
+/* 下の節へ送るリンクの矢印は、乗せると少し下へ */
+a:hover > .arrow.down {
+  translate: 0 0.2rem;
+}
+
+/*
+ * 主の色の淡い光。頭とお問い合わせの裏に敷く。ぼかし (filter) は使わず、ぼやけた円の gradient を重ねるだけ。
+ * 頭の光は巻くのに合わせて少し上へ流れる (transform だけ。止まっている間は何もしない)
+ */
+.glow {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--pico-primary) 22%, transparent),
+      transparent
+    )
+      0 0 / 60% 70% no-repeat,
+    radial-gradient(
+      closest-side,
+      color-mix(in srgb, #8b5cf6 16%, transparent),
+      transparent
+    )
+      100% 30% / 55% 65% no-repeat,
+    radial-gradient(
+      closest-side,
+      color-mix(in srgb, #14b8a6 12%, transparent),
+      transparent
+    )
+      40% 100% / 50% 60% no-repeat;
+}
+
+/*
+ * 頭の光は画面の幅いっぱいに敷く。頭にも本文の箱にも位置の基準を持たせていないので、最初の画面 (初期包含ブロック) が基準になる。
+ * 幅は画面の幅 (スクロールバーを除く) で止まるので、横にはみ出さない
+ */
+.hero .glow {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: min(56rem, 100svh + 8rem);
+  background-position:
+    12% 10%,
+    90% 25%,
+    45% 95%;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .glow {
+      animation: glow-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100vh;
+    }
+  }
+}
+
+@keyframes glow-drift {
+  to {
+    translate: 0 -6rem;
+    opacity: 0.4;
+  }
+}
+
+/* 節の見出しはトップでは一段大きく */
+section > h2 {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  letter-spacing: -0.01em;
+  margin-bottom: var(--doa-space-3);
+}
+
+/* 締めのお問い合わせ。光を敷いた件の面に、真ん中そろえで置く */
+.contact {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-bottom: var(--doa-space-6);
+  padding: clamp(2.5rem, 7vw, 4.5rem) var(--doa-space-5);
+  border-radius: calc(var(--doa-item-radius) + 0.5rem);
+  background: var(--doa-item);
+  box-shadow: var(--doa-item-shadow);
+  text-align: center;
+}
+
+.contact .glow {
+  inset: 0;
+}
+
+.contact p {
+  max-width: 36rem;
+  margin: 0 auto var(--doa-space-5);
+}
+
+.contact .actions {
+  justify-content: center;
+}
+
+/* ==== 頭の自社サービスの画面 ==== */
+/*
+ * 自社サービスの画面を 2 枚、斜めにずらして重ねる。窓の枠は site.css の窓の枠 で、
+ * ここで渡した class (shot-front・shot-back) が枠に付く
+ */
+.hero-shots {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 40rem;
+}
+
+.hero-shots .shot {
+  grid-area: 1 / 1;
+  width: 82%;
+}
+
+.shot-front {
+  z-index: 1;
+  justify-self: start;
+  margin-top: 20%;
+}
+
+.shot-back {
+  justify-self: end;
+  /* 同じ升に重ねる前の窓のほうが下まで長いので、伸ばさず絵の高さで止める */
+  align-self: start;
+}
+
+/* 画面の下に、同じサービスへの平らなリンクを並べる (控えのボタンと同じ。塗らず、乗せたら薄い地) */
+.hero-links {
+  grid-area: 2 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--doa-space-1) var(--doa-space-2);
+  margin: var(--doa-space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-links li {
+  margin: 0;
+  list-style: none;
+}
+
+.hero-links a.button {
+  padding-inline: var(--doa-space-3);
+}
+
+/*
+ * トップの名前・一文・ボタン (トップ) に続いて、画面の 2 枚とリンクがふわっと入る。
+ * 巻くのに合わせて動かせるブラウザでは、画面の 2 枚は site.css の窓の枠 の rise + drift に任せる
+ * (ここで animation を書くと drift を消してしまい、2 枚が逃げなくなる)
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-links {
+    animation: rise var(--doa-duration-reveal) var(--doa-ease) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  .shot-back {
+    --i: 3;
+  }
+
+  .shot-front {
+    --i: 4;
+  }
+
+  .hero-links {
+    --i: 5;
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-shots .shot {
+      animation: rise var(--doa-duration-reveal) var(--doa-ease) both;
+      animation-delay: calc(var(--i, 0) * 70ms);
+    }
+  }
+}
+
+/* 巻いたときに上へ逃げる量 (site.css の窓の枠 の drift)。前の 1 枚のほうを速く */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .shot-back {
+      --drift: -0.75rem;
+    }
+
+    .shot-front {
+      --drift: -2.25rem;
+    }
+  }
+}
+
+/*
+ * 広い画面では 2 枚を奥へ少し傾けて置き、巻くと起き上がって正面を向く (transform だけを scroll() で動かす)
+ */
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+    .hero-shots {
+      transform: perspective(1600px) rotateY(-14deg) rotateX(6deg);
+      animation: stand-up linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 70vh;
+    }
+  }
+}
+
+@keyframes stand-up {
+  to {
+    transform: perspective(1600px) rotateY(0) rotateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-links {
+    animation: none;
+  }
+}
+
+/* ==== 事業内容 (ベント) ==== */
+/*
+ * 広い画面は 4 列で、受託開発が左に 2×2。右は上の段に IT の 2 件、下の段に自動車の 2 件。
+ * 中くらいの画面は 2 列 (受託開発は 2 列ぶち抜き)、狭い画面は 1 列
+ */
+.bento {
+  display: grid;
+  gap: var(--doa-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dev {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 1000px) {
+  .bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas:
+      "dev dev web services"
+      "dev dev cars registration";
+  }
+
+  .dev {
+    grid-area: dev;
+  }
+
+  .web {
+    grid-area: web;
+  }
+
+  .services {
+    grid-area: services;
+  }
+
+  .cars {
+    grid-area: cars;
+  }
+
+  .registration {
+    grid-area: registration;
+  }
+}
+
+/* 件の面 (Item.cshtml と同じ)。乗せると縁に主の色の光が差す (透明度だけを動かす) */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--doa-space-2);
+  margin: 0;
+  padding: var(--doa-space-5);
+  border-radius: var(--doa-item-radius);
+  background: var(--doa-item);
+  box-shadow: var(--doa-item-shadow);
+  list-style: none;
+}
+
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    var(--pico-primary),
+    transparent 45%,
+    transparent 70%,
+    color-mix(in srgb, var(--pico-primary) 60%, transparent)
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--doa-duration-move) var(--doa-ease);
+}
+
+.tile:hover::before,
+.tile:focus-within::before {
+  opacity: 1;
+}
+
+.tile h3 {
+  margin-top: 0;
+  font-size: var(--doa-text-lg);
+  line-height: 1.5;
+}
+
+.dev h3 {
+  font-size: var(--doa-text-xl);
+  line-height: 1.4;
+}
+
+.tile p {
+  font-size: 0.9375rem;
+}
+
+.tile h4 {
+  margin: auto 0 0;
+  padding-top: var(--doa-space-3);
+  color: var(--doa-muted);
+  font-size: var(--doa-text-sm);
+  font-weight: var(--doa-weight-bold);
+}
+
+/* 分野 (IT・自動車)。控えた字の小さな見出し */
+.tile .group {
+  color: var(--doa-primary-text);
+  font-family: var(--doa-font-mono);
+  font-size: var(--doa-text-xs);
+  font-weight: var(--doa-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tile .note {
+  margin-top: auto;
+  color: var(--doa-muted);
+  font-size: var(--doa-text-sm);
+}
+
+/* 自社サービスの件は件全体で下の「自社サービス」へ飛ぶ (Item.cshtml と同じ作り) */
+.services h3 a {
+  color: var(--doa-fg);
+  text-decoration: none;
+}
+
+.services h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.services h3 a:focus-visible {
+  outline: none;
+}
+
+.services:has(h3 a:focus-visible) {
+  outline: 2px solid var(--pico-primary);
+  outline-offset: 2px;
+}
+
+.services:hover {
+  background: var(--doa-item-hover);
+}
+
+.tile .more {
+  margin-top: auto;
+  color: var(--doa-primary-text);
+  font-size: var(--doa-text-sm);
+  font-weight: var(--doa-weight-bold);
+}
+
+.arrow.down {
+  transition: translate var(--doa-duration-move) var(--doa-ease-spring);
+}
+
+.services:hover .arrow.down {
+  translate: 0 0.2rem;
+}
+
+/* 使ってきた技術。淡い地のカプセルに、控えた等幅の字 */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--doa-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  margin: 0;
+  padding: 0.15rem 0.65rem;
+  border-radius: var(--doa-radius-full);
+  background: var(--doa-subtle);
+  color: var(--doa-muted);
+  font-family: var(--doa-font-mono);
+  font-size: var(--doa-text-sm);
+  list-style: none;
+}
+
+/* ---- 小さな見本 ---- */
+/*
+ * どれも 6〜8 秒の 1 周を繰り返す。動かすのは透明度と transform だけ (描き直しが要らず、合成だけで済む)。
+ * 重くしないための約束:
+ * - 画面の外にある見本は content-visibility: auto で描くのをやめる (外で回り続けると、それだけで CPU を使う)。
+ *   高さは描いたときの値を覚える (auto)。まだ描いていないうちは contain-intrinsic-size の見込みの高さ
+ * - ソフトウェアで描いている端末 (<html data-lite>。site.js が見分ける) では回さない
+ * 素の姿は出そろった後なので、回さないとき (data-lite・動きを減らす設定) はそのまま見せる
+ */
+.term,
+.wire,
+.auction,
+.cert {
+  content-visibility: auto;
+}
+
+/* 受託開発: 端末にデプロイのログが 1 行ずつ出て、終わると消えてまた出る。端末はテーマにかかわらず暗い */
+.term {
+  display: grid;
+  gap: 0.15rem;
+  margin-block: var(--doa-space-3) 0;
+  padding: var(--doa-space-4);
+  border-radius: var(--doa-radius-lg);
+  background: #0d1016;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  color: #c9d1d9;
+  font-family: var(--doa-font-mono);
+  font-size: var(--doa-text-sm);
+  line-height: 1.6;
+  contain-intrinsic-size: auto 13rem;
+}
+
+.term .ok {
+  color: #56d364;
+}
+
+.caret {
+  width: 0.55em;
+  height: 1.1em;
+  background: #c9d1d9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-lite]) .term .line {
+    animation: type-line 8s var(--doa-ease) infinite both;
+    animation-delay: calc(var(--n) * 0.45s);
+  }
+
+  :root:not([data-lite]) .caret {
+    animation: blink 1s steps(1) infinite;
+  }
+}
+
+/* 1 周の頭で出て、終わりに消える。行ごとに遅らせるので、消えるのも上から順 */
+@keyframes type-line {
+  0%,
+  3% {
+    opacity: 0;
+    translate: -0.25rem 0;
+  }
+  8%,
+  80% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  88%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* サイト制作: 小さな窓に、ページの塊が上から順に組み上がる */
+.wire {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding: var(--doa-space-3);
+  border-radius: var(--doa-radius-lg);
+  background: var(--doa-subtle);
+  contain-intrinsic-size: auto 6.5rem;
+}
+
+.wire > span {
+  display: block;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--doa-line-strong);
+  transform-origin: left;
+}
+
+.wire .w-bar {
+  height: 0.35rem;
+  width: 40%;
+}
+
+.wire .w-hero {
+  height: 2.25rem;
+  border-radius: var(--doa-radius);
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--pico-primary) 45%, transparent),
+    color-mix(in srgb, var(--pico-primary) 12%, transparent)
+  );
+}
+
+.wire .short {
+  width: 65%;
+}
+
+.wire .w-btn {
+  width: 30%;
+  height: 0.75rem;
+  background: var(--pico-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-lite]) .wire > span {
+    animation: build 6s var(--doa-ease) infinite both;
+    animation-delay: calc(var(--n, 0) * 0.22s);
+  }
+
+  .wire > :nth-child(2) {
+    --n: 1;
+  }
+
+  .wire > :nth-child(3) {
+    --n: 2;
+  }
+
+  .wire > :nth-child(4) {
+    --n: 3;
+  }
+
+  .wire > :nth-child(5) {
+    --n: 4;
+  }
+}
+
+@keyframes build {
+  0%,
+  4% {
+    opacity: 0;
+    scale: 0 1;
+  }
+  14%,
+  84% {
+    opacity: 1;
+    scale: 1 1;
+  }
+  94%,
+  100% {
+    opacity: 0;
+    scale: 1 1;
+  }
+}
+
+/* 中古車: 業者オークションの値が競り上がり、落札の印が出る */
+.auction {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0 var(--doa-space-3);
+  margin-top: var(--doa-space-2);
+  padding: var(--doa-space-3) var(--doa-space-4);
+  border-radius: var(--doa-radius-lg);
+  background: var(--doa-subtle);
+  contain-intrinsic-size: auto 4.5rem;
+}
+
+.lot {
+  grid-column: 1 / -1;
+  color: var(--doa-muted);
+  font-family: var(--doa-font-mono);
+  font-size: var(--doa-text-xs);
+}
+
+/* 値は 1 行分の高さの窓。中の 3 つの値を縦に並べ、窓の中を上へ送る (素の姿は落札の値) */
+.price {
+  height: 1.6em;
+  overflow: hidden;
+  font-family: var(--doa-font-mono);
+  font-size: var(--doa-text-lg);
+  font-weight: var(--doa-weight-bold);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.roll {
+  display: grid;
+  translate: 0 -3.2em;
+}
+
+.sold {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--doa-err) 14%, transparent);
+  color: var(--doa-err-text);
+  font-size: var(--doa-text-xs);
+  font-weight: var(--doa-weight-bold);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-lite]) .roll {
+    animation: bid 7s var(--doa-ease) infinite both;
+  }
+
+  :root:not([data-lite]) .sold {
+    animation: sold 7s var(--doa-ease-spring) infinite both;
+  }
+}
+
+@keyframes bid {
+  0%,
+  18% {
+    translate: 0 0;
+  }
+  26%,
+  42% {
+    translate: 0 -1.6em;
+  }
+  50%,
+  100% {
+    translate: 0 -3.2em;
+  }
+}
+
+@keyframes sold {
+  0%,
+  52% {
+    opacity: 0;
+    scale: 0.6;
+  }
+  60%,
+  92% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
+/* 登録手続き: 車検証の項目が上から順に埋まる (値の上に面の色の覆いをかけ、右へ縮めて見せる) */
+.cert {
+  display: grid;
+  gap: 0.3rem;
+  margin: var(--doa-space-2) 0 0;
+  padding: var(--doa-space-3) var(--doa-space-4);
+  border-radius: var(--doa-radius-lg);
+  background: var(--doa-subtle);
+  font-size: var(--doa-text-sm);
+  contain-intrinsic-size: auto 6rem;
+}
+
+.cert > div {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: var(--doa-space-3);
+}
+
+.cert dt {
+  color: var(--doa-muted);
+  font-weight: var(--doa-weight);
+}
+
+.cert dd {
+  position: relative;
+  margin: 0;
+  font-family: var(--doa-font-mono);
+}
+
+.cert dd span {
+  position: relative;
+}
+
+.cert dd span::after {
+  content: "";
+  position: absolute;
+  inset: 0 -0.25rem;
+  background: var(--doa-subtle);
+  transform-origin: right;
+  scale: 0 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-lite]) .cert dd span::after {
+    animation: fill 6s steps(8, end) infinite both;
+    animation-delay: calc(var(--n) * 0.8s);
+  }
+}
+
+@keyframes fill {
+  0% {
+    scale: 1 1;
+  }
+  15%,
+  100% {
+    scale: 0 1;
+  }
+}
+
+/* ==== 自社サービス ==== */
+.tour {
+  display: grid;
+  gap: var(--doa-space-5);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--doa-space-3);
+}
+
+.step h3 {
+  margin-top: 0;
+  font-size: var(--doa-text-xl);
+  line-height: 1.4;
+}
+
+.step h3 a {
+  color: var(--doa-fg);
+  text-decoration: none;
+}
+
+.step h3 a:hover {
+  color: var(--pico-primary);
+}
+
+.index {
+  color: var(--doa-primary-text);
+  font-family: var(--doa-font-mono);
+  font-size: var(--doa-text-sm);
+  font-weight: var(--doa-weight-bold);
+}
+
+.open {
+  color: var(--pico-primary);
+  font-size: var(--doa-text-sm);
+}
+
+/*
+ * 広い画面: 2 列。説明は 1 件が画面の高さほどの行。画面は自分の行から最後の行まで伸ばした升に置いて貼り付ける
+ * (貼り付く範囲は升の中なので、前の画面は最後まで残り、後の画面がその上に重なる)
+ */
+@media (min-width: 860px) {
+  .tour {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-rows: repeat(var(--count), auto);
+    gap: 0 var(--doa-space-6);
+  }
+
+  .step {
+    grid-column: 1;
+    grid-row: var(--row);
+    justify-content: center;
+    min-height: 60vh;
+  }
+
+  .tour .tour-shot {
+    position: sticky;
+    top: max(5rem, 50vh - 11rem);
+    grid-column: 2;
+    grid-row: var(--row) / -1;
+    align-self: start;
+    margin-top: max(0px, 30vh - 11rem);
+  }
+}
+
+/*
+ * 次の説明が入ってくるのに合わせて、前の画面を少し小さく暗くする。transform と透明度だけを動かす。
+ * 覆いは疑似要素で、前に重ねる (画面の上に地の色を重ねて沈める)
+ */
+@supports (animation-timeline: view()) {
+  @media (min-width: 860px) and (prefers-reduced-motion: no-preference) {
+    .tour .tour-shot {
+      animation: recede linear both;
+      animation-timeline: var(--next);
+      animation-range: entry 0% contain 0%;
+    }
+
+    .tour .tour-shot:last-child {
+      animation: none;
+    }
+
+    /* 読んでいる説明だけをはっきり見せる。ほかの説明も 6 割は残し、読めないほど薄くしない */
+    .step {
+      animation: focus linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes recede {
+  to {
+    opacity: 0.35;
+    scale: 0.92;
+  }
+}
+
+@keyframes focus {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  30%,
+  70% {
+    opacity: 1;
+  }
+}
+
+/* ==== 実績の数字とアイコン ==== */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--doa-space-5) var(--doa-space-4);
+  margin: 0 0 var(--doa-space-6);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--doa-space-1);
+}
+
+.stat dt {
+  color: var(--doa-muted);
+  font-size: var(--doa-text-sm);
+  font-weight: var(--doa-weight);
+}
+
+.stat dd {
+  display: flex;
+  align-items: baseline;
+  gap: var(--doa-space-1);
+  margin: 0;
+}
+
+.num {
+  font-size: clamp(2.75rem, 7vw, 3.75rem);
+  font-weight: var(--doa-weight-bold);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  color: var(--doa-muted);
+  font-weight: var(--doa-weight-bold);
+}
+
+/* 数え上げる数。名前はページ全体に効くので、ほかの部品の --n (並びの番号) とぶつけない */
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/*
+ * 数え上げる間は、書いてある数字の代わりに counter() の数字を見せる。書いてある数字は見えなくするだけで残し
+ * (読み上げ・ページ内の検索はこちらを読む)、counter() の数字は読み上げない (content の代わりの文を空にする)
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .num {
+      counter-reset: n var(--count);
+      animation: count linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+      position: relative;
+    }
+
+    .num > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .num::after {
+      content: counter(n) / "";
+    }
+  }
+}
+
+@keyframes count {
+  from {
+    --count: 0;
+  }
+  to {
+    --count: var(--to);
+  }
+}
+
+/* 制作物と OSS のアイコンの並び。地は塗らず、乗せたら薄い地 */
+.logos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+  gap: var(--doa-space-1) var(--doa-space-3);
+  margin: 0 0 var(--doa-space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.logos li {
+  margin: 0;
+  list-style: none;
+}
+
+.logos a {
+  display: flex;
+  align-items: center;
+  gap: var(--doa-space-3);
+  padding: var(--doa-space-2);
+  border-radius: var(--doa-item-radius);
+  color: var(--doa-fg);
+  font-weight: var(--doa-weight-bold);
+  text-decoration: none;
+  transition: background-color var(--doa-duration) var(--doa-ease);
+}
+
+.logos a:hover {
+  background: var(--doa-hover-soft);
+}
+
+/* アイコンは乗せると少し持ち上がる */
+.logos a .row-icon {
+  transition: translate var(--doa-duration-move) var(--doa-ease-spring);
+}
+
+.logos a:hover .row-icon {
+  translate: 0 -0.15rem;
+}
+
+/* ==== 開発の進め方 ==== */
+.process {
+  --dot: 2.5rem;
+  view-timeline-name: --process;
+  position: relative;
+  display: grid;
+  gap: var(--doa-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 段をつなぐ線。狭い画面は番号の列を縦に、広い画面は番号の段を横に通す */
+.process::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--dot) / 2);
+  bottom: calc(var(--dot) / 2);
+  left: calc(var(--dot) / 2 - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    to bottom,
+    var(--pico-primary),
+    color-mix(in srgb, var(--pico-primary) 25%, transparent)
+  );
+  transform-origin: top;
+}
+
+.process li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  grid-template-columns: var(--dot) 1fr;
+  gap: var(--doa-space-1) var(--doa-space-4);
+  margin: 0;
+  list-style: none;
+}
+
+.process li > :not(.dot) {
+  grid-column: 2;
+}
+
+.dot {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--doa-pop);
+  box-shadow: var(--doa-shadow-pop);
+  color: var(--doa-primary-text);
+  font-family: var(--doa-font-mono);
+  font-size: var(--doa-text-sm);
+  font-weight: var(--doa-weight-bold);
+}
+
+.process h3 {
+  margin-top: 0;
+  font-size: var(--doa-text-lg);
+  line-height: var(--dot);
+}
+
+.process p {
+  color: var(--doa-muted);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 860px) {
+  .process {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .process::before {
+    top: calc(var(--dot) / 2 - 1px);
+    bottom: auto;
+    left: calc(var(--dot) / 2);
+    right: calc(25% - var(--dot) / 2);
+    width: auto;
+    height: 2px;
+    background: linear-gradient(
+      to right,
+      var(--pico-primary),
+      color-mix(in srgb, var(--pico-primary) 25%, transparent)
+    );
+    transform-origin: left;
+  }
+
+  .process li {
+    grid-template-columns: 1fr;
+    gap: var(--doa-space-3);
+  }
+
+  .process li > :not(.dot) {
+    grid-column: 1;
+  }
+
+  .dot {
+    grid-row: auto;
+  }
+
+  .process h3 {
+    line-height: 1.5;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .process::before {
+      animation: draw-y linear both;
+      animation-timeline: --process;
+      animation-range: entry 50% cover 60%;
+    }
+
+    @media (min-width: 860px) {
+      .process::before {
+        animation-name: draw-x;
+      }
+    }
+  }
+}
+
+@keyframes draw-y {
+  from {
+    scale: 1 0;
+  }
+}
+
+@keyframes draw-x {
+  from {
+    scale: 0 1;
+  }
+}

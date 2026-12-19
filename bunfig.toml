@@ -1,3 +1,0 @@
-[fmt]
-# SOPS が書くファイルは整形しない
-ignorePatterns = ["deploy/*.sops.yaml"]

@@ -1,0 +1,9 @@
+@inherits RazorSlice<CorpPage>
+@implements IUsesLayout<Layout, LayoutModel>
+@* 送信完了 (/contact/thanks/ と /en/contact/thanks/)。送信に成功したらここへ送る。検索には出さない *@
+@functions {
+	public LayoutModel LayoutModel => new(Model, Model.T.Thanks.Title, Model.T.Thanks.Description, NoIndex: true);
+}
+<h1>@Model.T.Thanks.Title</h1>
+<p class="body" role="status">@Model.T.Thanks.Body</p>
+<p><a class="button secondary" href="@Model.L("/")"><span class="arrow back" aria-hidden="true">←</span> @Model.T.Thanks.Back</a></p>

@@ -1,0 +1,39 @@
+@inherits RazorSlice<CorpPage>
+@implements IUsesLayout<Layout, LayoutModel>
+@* 事業者情報と代表のプロフィール (/company/ と /en/company/。プロフィールは #profile) *@
+@functions {
+	public LayoutModel LayoutModel => new(Model, Model.T.Company.Title, Model.T.Company.Description);
+
+	static readonly string[] Months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+	/// <summary>"2020-01" → 2020年1月 / Jan 2020。年だけ ("2016") ならそのまま年</summary>
+	string FormatYm(string ym)
+	{
+		var parts = ym.Split('-');
+		var en = Model.Lang == Lang.En;
+		if (parts.Length < 2) return en ? parts[0] : $"{parts[0]}年";
+		var m = int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
+		return en ? $"{Months[m - 1]} {parts[0]}" : $"{parts[0]}年{m}月";
+	}
+}
+@{
+	var p = Model;
+	var t = p.T;
+	var c = t.Company;
+	var pr = t.Profile;
+	var sep = p.Lang == Lang.En ? " – " : "〜";
+	var oss = pr.Oss.Split("{link}");
+}
+<h1>@c.Title</h1>
+<dl class="facts"><dt>@c.TradeName</dt><dd>@Site.Name</dd><dt>@c.Representative</dt><dd>@c.RepresentativeName</dd><dt>@c.Location</dt><dd>@c.LocationValue</dd><dt>@c.Founded</dt><dd>@c.FoundedValue</dd><dt>@c.Business</dt><dd><ul>@foreach (var id in Site.Business){<li><a href="@p.L($"/#{id}")">@t.Business[id].Title</a></li>}</ul></dd><dt>@c.License</dt><dd><span lang="ja">長野県公安委員会 @Site.KobutsuNumber</span>@(p.Lang == Lang.En ? $" ({c.LicenseValue})" : "")</dd><dt>@c.Invoice</dt><dd><a href="https://www.invoice-kohyo.nta.go.jp/regno-search/detail?selRegNo=@Site.InvoiceNumber[1..]">@Site.InvoiceNumber</a></dd><dt>@c.Email</dt><dd><a href="mailto:@Site.Email">@Site.Email</a></dd></dl>
+<section class="profile" aria-labelledby="profile"><h2 id="profile">@pr.Title</h2><p class="lead">@pr.Lead</p><h3 id="career">@pr.CareerTitle</h3><ol class="timeline" aria-labelledby="career">
+@foreach (var e in Site.Career)
+{
+<li><p class="period"><time datetime="@e.From">@FormatYm(e.From)</time>@sep@if (e.To is { } to){<time datetime="@to">@FormatYm(to)</time>}else{<span>@pr.Present</span>}</p><div><p class="what">@pr.Career[e.Id].Title</p>@if (pr.Career[e.Id].Body != ""){<p class="detail">@pr.Career[e.Id].Body</p>}</div></li>
+}
+</ol><h3 id="licenses">@pr.LicensesTitle</h3><ol class="timeline" aria-labelledby="licenses">
+@foreach (var l in Site.Licenses)
+{
+<li><p class="period"><time datetime="@l.Date">@FormatYm(l.Date)</time></p><div><p class="what">@pr.Licenses[l.Id]</p></div></li>
+}
+</ol><p class="body">@oss[0]<a href="@p.L("/works/#oss")">@pr.OssLink</a>@oss[1]</p></section>
