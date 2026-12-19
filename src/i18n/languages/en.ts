@@ -167,7 +167,7 @@ export const en: Translation = {
     worksTitle: "Work",
     source: "Source",
     others:
-      "Smaller tools such as wslc-compose, genkan, seisho and svelte-slider are on GitHub ({user}, {org}).",
+      "Smaller tools such as wslc-compose, genkan, seisho and slidely are on GitHub ({user}, {org}).",
     ossTitle: "Open source contributions",
     ossLead:
       "Fixes for bugs found in software Doa uses, sent upstream as pull requests.",
