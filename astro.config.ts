@@ -1,10 +1,8 @@
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 
-// https://astro.build/config
 export default defineConfig({
   site: "https://doany.io/",
-  base: "/",
   // ブログと同じく、ページの URL は / で終える(/contact/)。server.ts は /contact を /contact/ へ送る
   trailingSlash: "always",
   // Astro 7 の既定("jsx")は要素の前後の改行を空白ごと消すので、表示を変えない圧縮にする(ブログと同じ)
