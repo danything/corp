@@ -87,7 +87,7 @@ http://localhost:8080
 bun run lint       # bun lint (Bun の既定の規則)・整形の確かめ (bun fmt --check)・型チェック (bun check。.astro は @astrojs/ts-content-mapper で)
 bun run format     # bun lint --fix で直せるものを直し、bun fmt で整形する
 bun test           # サーバーのテスト
-bun run build      # dist/ (サイトと .br) と build/server.js
+bun run build      # dist/ (サイトと .br) と build/server (server.ts を 1 つの実行ファイルにしたもの)
 ```
 
 Docker で動かす場合:
@@ -111,4 +111,4 @@ Twenty (https://t.doany.io) の側には、次のものを手で作ってある 
 - ロール「corp のお問い合わせ」: 人・会社・お問い合わせ・タスク・タスクのつながりを読んで作るだけ (消せない・設定は触れない)。`twenty-api-key` はこのロールの API キー
 - ワークフロー「お問い合わせを Matrix に通知」: `inquiry.created` で、`notification` と Twenty へのリンクを hookshot の webhook (`contact-webhook-url` と同じ URL) に POST する (失敗したら 3 回やり直す)
 
-イメージは distroless の Bun に `server.js` (`server.ts` を 1 ファイルにまとめたもの) と `dist/` だけを置き、uid 65532 で、ルートを読み取り専用にして動かす。
+イメージは distroless (glibc だけ。Bun は入れない) に `build/server` (`bun build --compile --trim` の実行ファイル) と `dist/` だけを置き、uid 65532 で、ルートを読み取り専用にして動かす。
