@@ -1,6 +1,6 @@
 name: Check
 
-# PR でリント (oxlint)・整形 (bun fmt)・型チェック(astro check)・サーバーのテスト(bun test)・ビルドを通す
+# PR でリント (bun lint)・整形 (bun fmt)・型チェック (bun check)・サーバーのテスト(bun test)・ビルドを通す
 on:
   pull_request:
     branches: [main]
@@ -23,7 +23,7 @@ jobs:
           node-version: 26.15.1
           check-latest: true
       - run: bun install --frozen-lockfile
-      # リント・整形の確かめ・型チェック(oxlint && bun fmt --check && astro check)
+      # リント・整形の確かめ・型チェック (bun lint && bun fmt --check && bun check)
       - run: bun run lint
       # server.ts のテスト(tests/)
       - run: bun test

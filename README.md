@@ -84,8 +84,8 @@ TURNSTILE_SECRET=1x0000000000000000000000000000000AA CONTACT_WEBHOOK_URL=https:/
 http://localhost:8080
 
 ```shell
-bun run lint       # oxlint・整形の確かめ (bun fmt --check)・型チェック (astro check)
-bun run format     # oxlint で直せるものを直し、bun fmt で整形する
+bun run lint       # bun lint (.oxlintrc.json を読む)・整形の確かめ (bun fmt --check)・型チェック (bun check。.astro は @astrojs/ts-content-mapper で)
+bun run format     # bun lint --fix で直せるものを直し、bun fmt で整形する
 bun test           # サーバーのテスト
 bun run build      # dist/ (サイトと .br) と build/server.js
 ```
