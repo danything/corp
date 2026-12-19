@@ -1,0 +1,31 @@
+@inherits RazorSlice<ShotModel>
+@*
+	自社サービスや実績の画面。ブラウザの窓に見立てた枠 (細い帯に Label) に入れる。Href があれば枠ごとリンクにする。
+	Dark があれば明暗 2 枚を並べ、選んだ明暗で片方を隠す (.only-light・.only-dark。<picture> の media は OS しか見ないため)。
+	Priority を付けると優先して取る。1 枚なら遅延もさせない。明暗 2 枚のときは遅延 (lazy) のままにする
+	(隠した側 (display: none) は画面に入らないので取らず、見える側だけを優先して取る)
+*@
+@{
+	var m = Model;
+}
+@if (m.Href is null)
+{
+<div class="shot@(m.Class is null ? "" : " " + m.Class)" style="@m.Style">@Inner()</div>
+}
+else
+{
+<a class="shot@(m.Class is null ? "" : " " + m.Class)" href="@m.Href" style="@m.Style">@Inner()</a>
+}
+@functions {
+	IHtmlContent Inner()
+	{
+		var m = Model;
+		var pictures = m.Dark is { } dark ? new (string Image, string? Class)[] { (m.Image, "only-light"), (dark, "only-dark") } : [(m.Image, null)];
+<span class="shot-bar"><span class="shot-dots" aria-hidden="true"></span>@m.Label</span>
+		foreach (var (image, cls) in pictures)
+		{
+<picture class="@cls"><source type="image/avif" srcset="@m.SrcSet(image, "avif")" sizes="@m.Sizes"><source type="image/webp" srcset="@m.SrcSet(image, "webp")" sizes="@m.Sizes"><img src="@m.Page.Asset($"img/{image}-960.webp")" alt="@m.Alt" width="@m.Width" height="@m.Height" loading="@(m.Priority && m.Dark is null ? null : "lazy")" fetchpriority="@(m.Priority ? "high" : null)" decoding="async"></picture>
+		}
+		return HtmlString.Empty;
+	}
+}

@@ -1,0 +1,77 @@
+@inherits RazorLayoutSlice<LayoutModel>
+@*
+	doany.io の全ページの枠。ヘッダー (ナビ・言語と明暗の切り替え)・本文・足。
+	動きのスクリプトは site.js の 1 本 (言語の切り替えの Cookie・明暗の切り替え・トップの見分け・問い合わせの送信)
+*@
+@{
+	var p = Model.Page;
+	var t = p.T;
+	var current = p.BasePath;
+	var other = p.Lang == Lang.En ? Lang.Ja : Lang.En;
+	(string Path, string Label)[] links =
+	[
+		("/#business", t.Nav.Business),
+		("/works/", t.Nav.Works),
+		("/company/", t.Nav.Company),
+		("/contact/", t.Nav.Contact),
+	];
+}
+<!DOCTYPE html><html lang="@p.Lang.Code()"><head>
+@await RenderPartialAsync(Doany.Pages.Head.Create(CorpHead.Of(Model)))
+@if (Model.Turnstile)
+{
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+}
+<link rel="stylesheet" href="@p.Asset("blades.css")"><link rel="stylesheet" href="@p.Asset("site.css")">
+@foreach (var css in Model.Css ?? [])
+{
+<link rel="stylesheet" href="@p.Asset(css)">
+}
+<script type="module" src="@p.Asset("site.js")"></script></head>
+<body>
+<a class="skip" href="#main">@t.SkipToContent</a>
+<header class="site-header"><nav class="bar wrap" aria-label="@t.Nav.Label">
+<a class="brand" href="@p.L("/")" aria-current="@(current == "/" ? "page" : null)">@Site.Name</a>
+<ul class="nav-links">
+@foreach (var l in links)
+{
+	var here = current.StartsWith(l.Path, StringComparison.Ordinal);
+<li><a class="nav-link" href="@p.L(l.Path)" data-label="@l.Label" aria-current="@(here ? "page" : null)">@l.Label@if (here){<span class="nav-mark" aria-hidden="true"></span>}</a></li>
+}
+<li><a class="nav-link" href="@Site.Blog" data-label="@t.Nav.Blog">@t.Nav.Blog</a></li>
+<li><a class="nav-link" href="@Langs.LocaleUrl(current, other)" hreflang="@other.Code()" lang="@other.Code()" data-lang-switch="@other.Code()" data-label="@t.Nav.SwitchLang" aria-label="@t.Nav.SwitchLangLabel">@t.Nav.SwitchLang</a></li>
+@*
+	明暗の切り替え。押すたびに OS に合わせる → OS と逆 → OS と同じ → OS に合わせる と回る (site.js)。
+	初めは OS に合わせるで描いておく。アイコンは Lucide (ISC) の sun-moon・sun・moon
+*@
+<li><button type="button" class="nav-link theme-switch" data-theme-switch data-label-auto="@($"{t.Theme.Label}: {t.Theme.Auto}")" data-label-light="@($"{t.Theme.Label}: {t.Theme.Light}")" data-label-dark="@($"{t.Theme.Label}: {t.Theme.Dark}")" aria-label="@($"{t.Theme.Label}: {t.Theme.Auto}")" title="@($"{t.Theme.Label}: {t.Theme.Auto}")">
+<svg class="theme-icon" data-mode="auto" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"></path><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"></path><path d="M16 12a4 4 0 0 0-4-4"></path><path d="m19 5-1.256 1.256"></path><path d="M20 12h2"></path></svg>
+<svg class="theme-icon" data-mode="light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+<svg class="theme-icon" data-mode="dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg>
+</button></li>
+</ul>
+</nav></header>
+<main id="main" class="wrap">
+@await RenderBodyAsync()
+</main>
+<footer class="site-footer wrap">
+<ul aria-label="@t.Footer.Social">
+<li><a href="mailto:@Site.Email">@Site.Email</a></li>
+<li><a href="@Site.Blog">@t.Footer.Blog</a></li>
+<li><a href="@Site.GitHubOrg.Url">GitHub (@Site.GitHubOrg.Name)</a></li>
+@foreach (var s in Site.Social)
+{
+<li><a href="@s.Url" rel="me">@s.Name@(s.Name == "GitHub" ? $" ({Site.GitHubUser.Name})" : "")</a></li>
+}
+</ul>
+<p><a href="@p.L("/company/")">@t.Nav.Company</a> ·
+<a href="@p.L("/privacy/")">@t.Footer.Privacy</a> ·
+@t.Footer.Tokushoho:
+@foreach (var (s, i) in Site.Services.Where(s => s.Legal).Select((s, i) => (s, i)))
+{
+@(i > 0 ? "・" : "")<a href="@(new Uri(new Uri(s.Url), "/legal"))">@t.Services[s.Id].Name</a>
+}
+· @t.Footer.Copyright</p>
+</footer>
+</body>
+</html>

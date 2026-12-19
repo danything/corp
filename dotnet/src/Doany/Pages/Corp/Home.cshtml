@@ -1,0 +1,104 @@
+@inherits RazorSlice<CorpPage>
+@implements IUsesLayout<Layout, LayoutModel>
+@*
+	トップ (/ と /en/)。事業内容・自社サービス・実績の要約・進め方・お問い合わせを 1 ページに置く。
+	実績の詳しくは /works/、事業者の情報は /company/。動きはどれも CSS だけ (home.css)
+*@
+@functions {
+	public LayoutModel LayoutModel => new(Model, Css: ["home.css"]);
+
+	static string Host(string url) => new Uri(url).Authority;
+}
+@{
+	var p = Model;
+	var t = p.T;
+	var home = t.Home;
+	var b = t.Business;
+	var license = home.LicenseNote.Split("{link}");
+	// 広い画面では列の 8 割 (最大 480px 前後)、狭い画面では幅の 8 割
+	const string heroSizes = "(min-width: 960px) 30rem, 80vw";
+	const string tourSizes = "(min-width: 860px) 36rem, 90vw";
+	var shots = new Dictionary<string, (string Image, string? Dark)> { ["todoroku"] = ("todoroku", null), ["tama"] = ("tama-light", "tama-dark") };
+	var url = Site.Services.ToDictionary(s => s.Id, s => s.Url);
+	// 開業からの年数 (満年数。描いた日で数える)
+	var now = DateTime.UtcNow;
+	var founded = Site.FoundingDate.Split('-').Select(int.Parse).ToArray();
+	var values = new Dictionary<string, int>
+	{
+		["years"] = (now.Year * 12 + now.Month - (founded[0] * 12 + founded[1])) / 12,
+		["works"] = Site.Works.Length,
+		["oss"] = Site.Oss.Sum(o => o.Merged),
+		["services"] = Site.Services.Length,
+	};
+	(string Id, string Name, string Href)[] logos =
+	[
+		.. Site.Works.Select(w => (w.Id, t.Works[w.Id].Name, "/works/#works")),
+		.. Site.Oss.Select(o => (o.Id, t.Oss[o.Id].Name, "/works/#oss")),
+	];
+}
+<section class="hero"><div class="glow" aria-hidden="true"></div><div class="hero-text"><p class="facts">@for (var i = 0; i < home.Facts.Length; i++){if (i > 0){<span aria-hidden="true"> ・ </span>}<span>@home.Facts[i]</span>}</p><h1>@Site.Name</h1><p class="hero-lead">@home.Lead</p><div class="actions"><a class="button ring" href="@p.L("/contact/")">@home.CtaContact</a> <a class="button secondary" href="#business">@home.CtaBusiness <span class="arrow down" aria-hidden="true">↓</span></a></div></div>
+@* 自社サービスの画面を 2 枚、斜めにずらして重ねる。前に重ねる tama がページでいちばん大きい絵 (LCP) なので優先して取る *@
+<div class="hero-shots">
+@await RenderPartialAsync(Shot.Create(new(p, Host(url["tama"]), url["tama"], "tama-light", "tama-dark", home.Shots["tama"], heroSizes, 1280, 800, Priority: true, Class: "shot-front")))
+@await RenderPartialAsync(Shot.Create(new(p, Host(url["todoroku"]), url["todoroku"], "todoroku", null, home.Shots["todoroku"], heroSizes, 1280, 800, Class: "shot-back")))
+<ul class="hero-links" aria-label="@home.ShotsLabel">
+@foreach (var s in Site.Services)
+{
+<li><a class="button secondary" href="@s.Url">@t.Services[s.Id].Name <span class="host">@Host(s.Url)</span> <span class="arrow" aria-hidden="true">→</span></a></li>
+}
+</ul></div></section>
+
+<section aria-labelledby="business"><h2 id="business" data-reveal>@home.BusinessTitle</h2><p class="lead" data-reveal>@home.BusinessLead</p>
+@*
+	大きさの違う件を詰めて並べる (ベント)。IT の 3 件と自動車の 2 件で、受託開発をいちばん大きくする。
+	件の中には、その仕事を思わせる小さな見本を置いて CSS だけで動かす (読み上げない飾り)。各件の id は事業者情報のページから飛んでくる先
+*@
+<ul class="bento">
+<li class="tile dev" id="dev" data-reveal><p class="group">@home.Groups.It</p><h3>@b["dev"].Title</h3><p>@b["dev"].Body</p><div class="term" aria-hidden="true">@for (var i = 0; i < home.Demo.Deploy.Length; i++){<span class="line@(i == home.Demo.Deploy.Length - 1 ? " ok" : "")" style="--n: @i">@home.Demo.Deploy[i]</span>}<span class="caret"></span></div><h4>@home.TechTitle</h4><ul class="chips">@foreach (var name in home.Tech){<li>@name</li>}</ul></li>
+<li class="tile web" id="web" data-reveal><p class="group">@home.Groups.It</p><h3>@b["web"].Title</h3><p>@b["web"].Summary</p><div class="wire" aria-hidden="true"><span class="w-bar"></span><span class="w-hero"></span><span class="w-line"></span><span class="w-line short"></span><span class="w-btn"></span></div></li>
+<li class="tile services" data-reveal><p class="group">@home.Groups.It</p><h3><a href="#services">@b["services"].Title</a></h3><p>@b["services"].Summary</p><p class="more" aria-hidden="true">@home.ServicesLink <span class="arrow down">↓</span></p></li>
+<li class="tile cars" id="cars" data-reveal><p class="group">@home.Groups.Cars</p><h3>@b["cars"].Title</h3><p>@b["cars"].Summary</p><div class="auction" aria-hidden="true"><span class="lot">@home.Demo.Auction.Lot</span><span class="price"><span class="roll"><span>¥980,000</span><span>¥1,120,000</span><span>¥1,280,000</span></span></span><span class="sold">@home.Demo.Auction.Label</span></div><p class="note">@license[0]<a href="@p.L("/company/")">@home.LicenseLink</a>@license[1]</p></li>
+<li class="tile registration" id="registration" data-reveal><p class="group">@home.Groups.Cars</p><h3>@b["registration"].Title</h3><p>@b["registration"].Summary</p><dl class="cert" aria-hidden="true">@for (var i = 0; i < home.Demo.Cert.Length; i++){<div style="--n: @i"><dt>@home.Demo.Cert[i].Label</dt><dd><span>@home.Demo.Cert[i].Value</span></dd></div>}</dl></li>
+</ul></section>
+
+<section aria-labelledby="services"><h2 id="services" data-reveal>@home.ServicesTitle</h2><p class="lead" data-reveal>@home.ServicesLead</p>
+@*
+	左に 1 件ずつ説明を縦に並べ、右の画面は貼り付けて重ねる。巻いて次の説明に入ると、次の画面が下から来て前の画面に重なり、
+	前の画面は少し沈む (position: sticky と次の説明の view-timeline)。2 件目から先の説明の timeline を外の箱まで見せる
+*@
+<div class="tour" style="--count: @Site.Services.Length; timeline-scope: @string.Join(", ", Site.Services.Skip(1).Select((_, i) => $"--step-{i + 2}"))">
+@for (var i = 0; i < Site.Services.Length; i++)
+{
+	var s = Site.Services[i];
+	var (image, dark) = shots[s.Id];
+<div class="step" style="--row: @(i + 1); view-timeline-name: --step-@(i + 1)" data-reveal><p class="index" aria-hidden="true">@((i + 1).ToString("00", System.Globalization.CultureInfo.InvariantCulture))</p><h3><a href="@s.Url">@t.Services[s.Id].Name</a></h3><p>@t.Services[s.Id].Body</p><p class="open" aria-hidden="true">@home.OpenSite <span class="host">@Host(s.Url)</span> <span class="arrow">→</span></p></div>
+@await RenderPartialAsync(Shot.Create(new(p, Host(s.Url), s.Url, image, dark, home.Shots[s.Id], tourSizes, 1280, 800, Class: "tour-shot", Style: $"--row: {i + 1}; --next: --step-{i + 2}")))
+}
+</div></section>
+
+<section aria-labelledby="works"><h2 id="works" data-reveal>@home.WorksTitle</h2><p class="lead" data-reveal>@home.WorksLead</p>
+@* 数字は巻いて見えてくるのに合わせて 0 から数え上がる (@property の整数を view() で動かし、counter() で出す) *@
+<dl class="stats">
+@foreach (var s in home.Stats)
+{
+<div class="stat" data-reveal><dt>@s.Label</dt><dd><span class="num" style="--to: @values[s.Id]"><span>@values[s.Id]</span></span>@if (s.Unit != ""){<span class="unit">@s.Unit</span>}</dd></div>
+}
+</dl>
+<ul class="logos">
+@foreach (var l in logos)
+{
+<li data-reveal><a href="@p.L(l.Href)">@p.Icon(Logo.All.GetValueOrDefault(l.Id))@l.Name</a></li>
+}
+</ul>
+<p data-reveal><a class="button secondary" href="@p.L("/works/")">@home.WorksLink <span class="arrow" aria-hidden="true">→</span></a></p></section>
+
+<section aria-labelledby="process"><h2 id="process" data-reveal>@home.ProcessTitle</h2>
+@* 番号付きの 4 段を横に並べ (狭い画面では縦)、段をつなぐ線が巻くのに合わせて伸びる *@
+<ol class="process">
+@for (var i = 0; i < home.Process.Length; i++)
+{
+<li data-reveal><span class="dot" aria-hidden="true">@((i + 1).ToString("00", System.Globalization.CultureInfo.InvariantCulture))</span><h3>@home.Process[i].Title</h3><p>@home.Process[i].Body</p></li>
+}
+</ol></section>
+
+<section class="contact" aria-labelledby="contact" data-reveal><div class="glow" aria-hidden="true"></div><h2 id="contact">@home.ContactTitle</h2><p>@home.ContactBody</p><div class="actions"><a class="button ring" href="@p.L("/contact/")">@home.CtaContact</a> <a class="button secondary" href="mailto:@Site.Email">@Site.Email</a></div></section>

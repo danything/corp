@@ -1,0 +1,9 @@
+<Project Sdk="MSTest.Sdk">
+  <!-- MSTest.Sdk の版は global.json の msbuild-sdks。Microsoft.Testing.Platform で動く (dotnet run で動かす) -->
+  <PropertyGroup>
+    <MSTestAnalysisMode>All</MSTestAnalysisMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Doany/Doany.csproj" />
+  </ItemGroup>
+</Project>

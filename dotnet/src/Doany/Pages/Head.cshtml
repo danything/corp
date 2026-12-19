@@ -1,0 +1,33 @@
+@inherits RazorSlice<HeadModel>
+@*
+	<head> の共通の中身。言語ごとの URL は /en/ を除いて同じパス、既定 (x-default) は日本語版。
+	選んだ明暗 (ヘッダーの切り替えが localStorage に置く) を描く前に <html> へ移す。無ければ OS に従う。
+	裏で描いた (prerender) ページは、描いてから開かれるまでに別のページで明暗を変えていることがあるので、開かれたときにもう一度移す
+*@
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@Model.Title</title><meta name="description" content="@Model.Description">
+@if (Model.NoIndex)
+{
+<meta name="robots" content="noindex">
+}
+<link rel="canonical" href="@Model.Canonical">
+@foreach (var lang in Langs.All)
+{
+<link rel="alternate" hreflang="@lang.Code()" href="@Model.Alternate(lang)">
+}
+<link rel="alternate" hreflang="x-default" href="@Model.Alternate(Lang.Ja)"><meta property="og:site_name" content="@Model.SiteName"><meta property="og:locale" content="@(Model.Lang == Lang.En ? "en_US" : "ja_JP")"><meta property="og:type" content="website"><meta property="og:url" content="@Model.Canonical"><meta property="og:title" content="@Model.Title"><meta property="og:description" content="@Model.Description"><meta property="og:image" content="@(Model.Origin + Model.OgImage)"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="color-scheme" content="light dark"><script>
+{
+	const apply = () => {
+		try {
+			const t = localStorage.getItem("theme");
+			if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+			else delete document.documentElement.dataset.theme;
+		} catch {}
+	};
+	apply();
+	if (document.prerendering) document.addEventListener("prerenderingchange", apply, { once: true });
+}
+</script><script type="speculationrules">@(new HtmlString(Model.SpeculationRules))</script><link rel="icon" href="/static/favicons/favicon-32x32.png" sizes="32x32"><link rel="icon" href="/static/favicons/favicon-16x16.png" sizes="16x16"><link rel="apple-touch-icon" href="/static/favicons/apple-touch-icon.png" sizes="180x180">
+@if (Model.JsonLd is { } jsonLd)
+{
+<script type="application/ld+json">@(new HtmlString(jsonLd))</script>
+}

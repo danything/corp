@@ -1,0 +1,58 @@
+@inherits RazorSlice<ContactPageModel>
+@implements IUsesLayout<Layout, LayoutModel>
+@*
+	お問い合わせ (/contact/ と /en/contact/)。送り先は POST /api/contact (Contact.cs)。Turnstile のスクリプトはこのページでだけ読む。
+	JavaScript があれば fetch で送り (site.js)、無ければ普通のフォームの送信になる。失敗したときはサーバーがこのページに
+	入力とエラーを書き戻して返す (State)。エラーの文言は data-msg-* に置き、ページの JavaScript とサーバーの両方がそこから取る
+*@
+@functions {
+	public LayoutModel LayoutModel => new(Model.Page, Model.Page.T.Contact.Title, Model.Page.T.Contact.Description, Css: ["blades-forms.css", "contact.css"], Turnstile: true);
+
+	string? Value(string field) => Model.State?.Input is not { } i ? null : field switch
+	{
+		"name" => i.Name,
+		"email" => i.Email,
+		"company" => i.Company,
+		_ => i.Message,
+	};
+
+	bool Invalid(string field) => Model.State?.Invalid.Contains(field) == true;
+}
+@{
+	var p = Model.Page;
+	var c = p.T.Contact;
+	var state = Model.State;
+	(string Name, string Label, string Type, string Autocomplete, bool Required, int MaxLength)[] fields =
+	[
+		("name", c.Name, "text", "name", true, 100),
+		("email", c.Email, "email", "email", true, 254),
+		("company", c.Company, "text", "organization", false, 100),
+	];
+	string? message = state is null ? null : c.Errors.GetValueOrDefault(state.Error) ?? c.Errors["unavailable"];
+}
+<h1>@c.Title</h1>
+<p class="lead">@c.Lead</p>
+<p class="body">@c.EmailAlt <a href="mailto:@Site.Email">@Site.Email</a></p>
+<form class="contact-form" method="post" action="/api/contact" data-contact data-thanks="@p.L("/contact/thanks/")">
+<div class="status" data-contact-status role="alert" tabindex="-1" hidden="@(state is null)" data-msg-invalid="@c.Errors["invalid"]" data-msg-turnstile="@c.Errors["turnstile"]" data-msg-rate_limited="@c.Errors["rate_limited"]" data-msg-too_large="@c.Errors["too_large"]" data-msg-unsupported="@c.Errors["unsupported"]" data-msg-unavailable="@c.Errors["unavailable"]" data-msg-send_failed="@c.Errors["send_failed"]" data-msg-network="@c.Errors["network"]">@message</div>
+<input type="hidden" name="lang" value="@p.Lang.Code()">
+@foreach (var f in fields)
+{
+<label for="@f.Name">@f.Label <span class="muted">(@(f.Required ? c.Required : c.Optional))</span></label><input id="@f.Name" name="@f.Name" type="@f.Type" autocomplete="@f.Autocomplete" required="@f.Required" maxlength="@f.MaxLength" value="@Value(f.Name)" aria-invalid="@(Invalid(f.Name) ? "true" : null)" aria-describedby="@(Invalid(f.Name) ? f.Name + "-error" : null)"><small id="@(f.Name)-error" class="field-error">@c.FieldErrors[f.Name]</small>
+}
+<label for="message">@c.Message <span class="muted">(@c.Required)</span></label><textarea id="message" name="message" rows="8" required maxlength="5000" aria-invalid="@(Invalid("message") ? "true" : null)" aria-describedby="@(Invalid("message") ? "message-error" : null)">@Value("message")</textarea><small id="message-error" class="field-error">@c.FieldErrors["message"]</small>
+@* ボット除け。人には見えず、読み上げにも出ない。値が入っていたらサーバーは送ったふりをして捨てる *@
+<div class="hp" aria-hidden="true"><label for="website">@c.Honeypot</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<div class="cf-turnstile" data-sitekey="@Model.TurnstileSiteKey" data-language="@p.Lang.Code()" data-theme="auto"></div>
+@* 明暗を選んでいれば (ヘッダーの切り替え)、ボット対策の枠もそれに揃える。選んでいなければ auto (OS) のまま *@
+<script>
+{
+	const t = document.documentElement.dataset.theme;
+	const box = document.querySelector(".cf-turnstile");
+	if (box && (t === "light" || t === "dark")) box.dataset.theme = t;
+}
+</script>
+<noscript><p class="status">@c.Noscript <a href="mailto:@Site.Email">@Site.Email</a></p></noscript>
+<button type="submit" data-sending="@c.Sending">@c.Submit</button>
+<p><small class="muted">@c.Privacy <a href="@p.L("/privacy/")">@c.PrivacyLink</a></small></p>
+</form>

@@ -2,7 +2,8 @@
   "extends": [
     "github>5ym/repo-config",
     "helpers:pinGitHubActionDigests",
-    "docker:pinDigests"
+    "docker:pinDigests",
+    "customManagers:dockerfileVersions"
   ],
   "argocd": { "managerFilePatterns": ["/^deploy/.+\\.yaml$/"] }
 }

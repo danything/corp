@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <!-- Native AOT で publish する (イメージは runtime-deps の chiseled)。ビルドでも AOT とトリムの解析が効き、警告は TreatWarningsAsErrors で落ちる -->
+    <PublishAot>true</PublishAot>
+    <!-- 小さいサーバなので Workstation GC にして、メモリを少なく保つ -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <!-- wwwroot は自分で読んで br にする (Shared/Assets.cs)。SDK の .gz・.br の書き出しは要らない -->
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+  <!-- AOT の実行ファイルを小さくする (publish のときだけ。yosegaki・koukan と同じ) -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <OptimizationPreference>Size</OptimizationPreference>
+    <StackTraceSupport>false</StackTraceSupport>
+    <EventSourceSupport>false</EventSourceSupport>
+    <MetricsSupport>false</MetricsSupport>
+    <DebuggerSupport>false</DebuggerSupport>
+    <HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="RazorSlices" Version="0.12.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Doany.Tests" />
+  </ItemGroup>
+</Project>

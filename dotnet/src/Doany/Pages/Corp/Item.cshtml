@@ -1,0 +1,14 @@
+@inherits RazorSlice<ItemModel>
+@*
+	件 1 つ (<li>)。実績・OSS の行 (Row。横長) に使う。Href があれば見出しをリンクにして、件全体を押せるようにする。
+	Links は件の下に添えるリンク (ソース・PR)
+*@
+@{
+	var m = Model;
+}
+<li class="item@(m.Row ? " row" : "")" data-reveal><h3>@m.Page.Icon(m.Logo)@if (m.Href is not null){<a href="@m.Href">@m.Name</a>}else{@m.Name}</h3><p>@m.Body</p>
+@if (m.Links is { Count: > 0 } links)
+{
+<p class="links@(m.Mono ? " mono" : "")">@for (var i = 0; i < links.Count; i++){@(i > 0 ? " ・ " : "")<a href="@links[i].Url">@links[i].Label</a>}</p>
+}
+</li>

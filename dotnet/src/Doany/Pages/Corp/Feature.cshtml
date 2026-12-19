@@ -1,0 +1,16 @@
+@inherits RazorSlice<FeatureModel>
+@*
+	横長の件 (<li>)。左に説明、右に画面 (トップと同じ窓の枠) を置く。狭い画面では画面を説明の下に回す。
+	見出しのリンクで件全体を押せる (Href の無いもの (提供を終えたもの) は見出しをリンクにしない)。Source は件の中のソースのリンク
+*@
+@{
+	var m = Model;
+}
+<li class="feature" data-reveal><div class="feature-text"><h3>@m.Page.Icon(m.Logo)@if (m.Href is not null){<a href="@m.Href">@m.Name</a>}else{@m.Name}</h3><p>@m.Body</p>
+@if (m.Source is { } source)
+{
+<p class="links"><a href="@source.Url">@source.Label</a></p>
+}
+</div>
+@await RenderPartialAsync(Shot.Create(m.Frame))
+</li>
