@@ -169,7 +169,7 @@ export const ja = {
     worksTitle: "制作実績",
     source: "ソース",
     others:
-      "ほかにも wslc-compose・genkan・seisho・svelte-slider などの小さなツールを GitHub（{user}・{org}）に置いています。",
+      "ほかにも wslc-compose・genkan・seisho・slidely などの小さなツールを GitHub（{user}・{org}）に置いています。",
     ossTitle: "OSS への貢献",
     ossLead:
       "使っているソフトウェアで不具合を見つけたら、直して上流に送っています。",
