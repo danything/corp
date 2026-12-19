@@ -6,11 +6,6 @@
   },
   "packageRules": [
     {
-      "description": "astro check が TypeScript 7 にまだ対応していない(「TypeScript 6 を入れて」とエラーになる)ので、対応するまで 6 までに留める",
-      "matchPackageNames": ["typescript"],
-      "allowedVersions": "<7"
-    },
-    {
       "description": "Dockerfile のイメージ(oven/bun)はダイジェストで固定する。ビルドに使うイメージが Renovate の PR を通してしか変わらないようにする",
       "matchManagers": ["dockerfile"],
       "pinDigests": true
