@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
-FROM oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643 AS base
+FROM oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d AS base
 
 FROM base AS builder
 WORKDIR /usr/src/app
@@ -17,7 +17,7 @@ RUN bun run build
 # 配信用はシェルもパッケージマネージャも無い distroless の Bun に、server.js と dist/ だけを置く。
 # 実行時の依存は無い (server.ts は Bun の組み込みだけを使う)。uid 65532 (distroless の nonroot) で動かし、
 # ファイルは root のもののまま (読むだけ)。書き込む場所は要らないので、k8s ではルートを読み取り専用にする
-FROM oven/bun:1.4.5-distroless@sha256:3a210956422ad81cf7532e1fc1f2eb9275d6ef4c2337a9d25d530f798e80726a
+FROM oven/bun:1.5.0-distroless@sha256:68cb4fac8a13b70a8f4921ef471fef7978959debf5b7381210665a873b354df2
 WORKDIR /app
 COPY --from=builder /usr/src/app/build/server.js ./server.js
 COPY --from=builder /usr/src/app/dist ./dist
