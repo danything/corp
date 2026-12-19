@@ -25,7 +25,7 @@ public sealed class Twenty(HttpClient http, TwentyEnv env, ILogger logger)
     public static string EscapeLike(string value) =>
         value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal);
 
-    async Task<JsonElement> Gql(string query, Action<Utf8JsonWriter> variables, CancellationToken cancel)
+    async Task<JsonElement> Gql(string query, Action<Utf8JsonWriter> variables)
     {
         using var body = new MemoryStream();
         using (var w = new Utf8JsonWriter(body))
@@ -43,8 +43,8 @@ public sealed class Twenty(HttpClient http, TwentyEnv env, ILogger logger)
             Content = new ByteArrayContent(body.ToArray()) { Headers = { ContentType = new("application/json") } },
         };
         req.Headers.Authorization = new("Bearer", env.ApiKey);
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-        timeout.CancelAfter(TimeSpan.FromSeconds(10));
+        // 相手が途中で切っても最後まで記録する (時間の上限だけ)
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         HttpResponseMessage res;
         try
         {
@@ -88,7 +88,7 @@ public sealed class Twenty(HttpClient http, TwentyEnv env, ILogger logger)
     static string CreatedId(JsonElement data, string name) => data.GetProperty(name).GetProperty("id").GetString()!;
 
     /// <summary>記録する。お問い合わせ (inquiry) までできたら true</summary>
-    public async Task<bool> Record(ContactInput input, string? ip, string notification, CancellationToken cancel)
+    public async Task<bool> Record(ContactInput input, string? ip, string notification)
     {
         var stage = "person";
         try
@@ -100,7 +100,7 @@ public sealed class Twenty(HttpClient http, TwentyEnv env, ILogger logger)
                     edges { node { id companyId } }
                   }
                 }
-                """, w => w.WriteString("email", EscapeLike(input.Email)), cancel);
+                """, w => w.WriteString("email", EscapeLike(input.Email)));
             var personId = FirstId(found, "people", out var companyId);
 
             // 2. 会社 (人を作る前に決めて、新しい人はその会社に入れる)
@@ -113,10 +113,10 @@ public sealed class Twenty(HttpClient http, TwentyEnv env, ILogger logger)
                         edges { node { id } }
                       }
                     }
-                    """, w => w.WriteString("name", EscapeLike(input.Company)), cancel);
+                    """, w => w.WriteString("name", EscapeLike(input.Company)));
                 companyId = FirstId(companies, "companies", out _)
                     ?? CreatedId(await Gql("mutation ($data: CompanyCreateInput!) { createCompany(data: $data) { id } }",
-                        w => Data(w, d => d.WriteString("name", input.Company)), cancel), "createCompany");
+                        w => Data(w, d => d.WriteString("name", input.Company))), "createCompany");
             }
 
             stage = "person";
@@ -130,7 +130,7 @@ public sealed class Twenty(HttpClient http, TwentyEnv env, ILogger logger)
                 d.WriteString("primaryEmail", input.Email);
                 d.WriteEndObject();
                 if (companyId is not null) d.WriteString("companyId", companyId);
-            }), cancel), "createPerson");
+            })), "createPerson");
 
             // 3. お問い合わせ
             stage = "inquiry";
@@ -147,7 +147,7 @@ public sealed class Twenty(HttpClient http, TwentyEnv env, ILogger logger)
                 d.WriteString("notification", notification);
                 d.WriteString("personId", personId);
                 if (companyId is not null) d.WriteString("companyId", companyId);
-            }), cancel), "createInquiry");
+            })), "createInquiry");
 
             // 4. タスク
             try
@@ -160,7 +160,7 @@ public sealed class Twenty(HttpClient http, TwentyEnv env, ILogger logger)
                     d.WriteString("markdown", "doany.io のお問い合わせフォームから届いた。中身はつながっている「お問い合わせ」を見る。");
                     d.WriteEndObject();
                     if (env.AssigneeId is { } a) d.WriteString("assigneeId", a);
-                }), cancel), "createTask");
+                })), "createTask");
                 await Gql("mutation ($data: [TaskTargetCreateInput!]!) { createTaskTargets(data: $data) { id } }", w =>
                 {
                     w.WriteStartArray("data");
@@ -173,7 +173,7 @@ public sealed class Twenty(HttpClient http, TwentyEnv env, ILogger logger)
                     w.WriteString("targetPersonId", personId);
                     w.WriteEndObject();
                     w.WriteEndArray();
-                }, cancel);
+                });
             }
             catch (Exception e) when (e is TwentyException or KeyNotFoundException or InvalidOperationException)
             {

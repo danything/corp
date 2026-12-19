@@ -23,15 +23,9 @@ RUN tar xzf /tmp/blades.tgz -C /tmp && cd /tmp/package/css/layered \
 FROM src AS test
 RUN dotnet run --project tests/Doany.Tests
 
-# AOT は動かす CPU と同じ CPU で組む
+# AOT は動かす CPU と同じ CPU で組む (本番は amd64)
 FROM src AS build
-ARG TARGETARCH
-RUN case "$TARGETARCH" in \
-      amd64|"") echo linux-x64 ;; \
-      arm64) echo linux-arm64 ;; \
-      *) echo "対応していない TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
-    esac > /rid \
- && dotnet publish src/Doany/Doany.csproj -c Release -r "$(cat /rid)" -p:CopyOutputSymbolsToPublishDirectory=false -o /out/app
+RUN dotnet publish src/Doany/Doany.csproj -c Release -r linux-x64 -p:CopyOutputSymbolsToPublishDirectory=false -o /out/app
 # 実行ファイルに入る .NET の実行環境と NuGet のパッケージのライセンス (licenses/dotnet/<パッケージ>/)。
 # nuspec と同梱のライセンスを写し、文を同梱しないものは上流から文を取る (Microsoft のものは .NET の LICENSE と同じ MIT)
 RUN mkdir -p /out/licenses/dotnet/runtime && cp /usr/share/dotnet/LICENSE.txt /usr/share/dotnet/ThirdPartyNotices.txt /out/licenses/dotnet/runtime/ \

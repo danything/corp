@@ -59,6 +59,7 @@ public static class CorpHead
             w.WriteEndArray();
             w.WriteEndObject();
         }
-        return Encoding.UTF8.GetString(buffer.ToArray());
+        // UnsafeRelaxedJsonEscaping は < を逃がさないので、</script> で抜けないようにする
+        return Encoding.UTF8.GetString(buffer.ToArray()).Replace("<", "\\u003c", StringComparison.Ordinal);
     }
 }

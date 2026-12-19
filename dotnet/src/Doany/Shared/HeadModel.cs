@@ -2,7 +2,7 @@ namespace Doany;
 
 /// <summary>
 /// どのサイトでも同じ &lt;head&gt; の中身 (Pages/Head.cshtml)。題・説明・正規の URL・言語ごとの URL (hreflang)・OGP・明暗のスクリプト・アイコン。
-/// サイトが違っても (doany.io と、後で足す b.doany.io) 同じ形で書く
+/// サイトが違っても (doany.io と、後で足す /blog/) 同じ形で書く
 /// </summary>
 /// <param name="Origin">https://doany.io のような、サイトのオリジン</param>
 /// <param name="Path">ページのパス (言語の部分も含む)</param>

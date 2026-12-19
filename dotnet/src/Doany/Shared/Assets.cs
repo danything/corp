@@ -2,7 +2,6 @@ using System.Buffers.Text;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace Doany;
 
@@ -93,8 +92,6 @@ public sealed partial class Assets
         {
             var name = Path.GetRelativePath(assets, file).Replace('\\', '/');
             var bytes = File.ReadAllBytes(file);
-            if (name.EndsWith(".css", StringComparison.Ordinal) || name.EndsWith(".js", StringComparison.Ordinal))
-                bytes = Encoding.UTF8.GetBytes(BlankLines().Replace(Comments().Replace(Encoding.UTF8.GetString(bytes), ""), "\n"));
             var hash = Base64Url.EncodeToString(SHA256.HashData(bytes))[..8];
             var dot = name.LastIndexOf('.');
             var url = $"/assets/{name[..dot]}.{hash}{name[dot..]}";
@@ -121,10 +118,4 @@ public sealed partial class Assets
         var ext => throw new NotSupportedException($"型の分からないファイル: {file} ({ext})"),
     };
 
-    // /* */ のコメント (CSS と JS。文字列の中に /* を書かない)
-    [GeneratedRegex(@"/\*[\s\S]*?\*/")]
-    private static partial Regex Comments();
-
-    [GeneratedRegex(@"\n(?:[ \t]*\n)+")]
-    private static partial Regex BlankLines();
 }

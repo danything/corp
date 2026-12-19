@@ -237,7 +237,7 @@ public sealed partial class Contact(HttpClient client, ContactEnv env, RateLimit
         }
 
         var text = ContactMarkdown.Build(input, ip);
-        if (env.Twenty is { } twenty && await new Twenty(client, twenty, logger).Record(input, ip, text, http.RequestAborted))
+        if (env.Twenty is { } twenty && await new Twenty(client, twenty, logger).Record(input, ip, text))
         {
             logger.LogInformation("contact: Twenty に記録した ({Lang})", lang.Code());
             await Succeed();
@@ -254,8 +254,8 @@ public sealed partial class Contact(HttpClient client, ContactEnv env, RateLimit
         var fallback = env.Twenty is not null ? $"{text}\n\n(Twenty に記録できなかったので、corp から直接送った)" : text;
         try
         {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(http.RequestAborted);
-            timeout.CancelAfter(TimeSpan.FromSeconds(10));
+            // 相手が途中で切っても送り切る (時間の上限だけ)
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             using var content = new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(new Webhook(fallback), ContactJson.Default.Webhook))
             {
                 Headers = { ContentType = new("application/json") },
