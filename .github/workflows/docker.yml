@@ -79,7 +79,8 @@ jobs:
             git fetch --quiet origin main
             git reset --quiet --hard origin/main
 
-            sed -i "s#image: ${REGISTRY}/${IMAGE_NAME}:.*#image: ${REGISTRY}/${IMAGE_NAME}:${GITHUB_SHA}#" deploy/deployment.yaml
+            # イメージの名前ごと書き換える (リポジトリを corp から site に改名したとき、名前も変わる)
+            sed -i "s#image: ${REGISTRY}/danything/[a-z0-9-]*:.*#image: ${REGISTRY}/${IMAGE_NAME}:${GITHUB_SHA}#" deploy/deployment.yaml
 
             if git diff --quiet -- deploy/deployment.yaml; then
               echo "変更なし"
@@ -87,7 +88,7 @@ jobs:
             fi
 
             git add deploy/deployment.yaml
-            git commit --quiet -m "chore: update corp image to ${GITHUB_SHA}"
+            git commit --quiet -m "chore: update ${IMAGE_NAME#*/} image to ${GITHUB_SHA}"
 
             if git push origin HEAD:main; then
               exit 0

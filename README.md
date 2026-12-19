@@ -1,4 +1,4 @@
-# corp
+# site
 
 [doany.io](https://doany.io) — 屋号 Doa の事業者サイト。ASP.NET Core (Native AOT) の 1 つの実行ファイルが、ページ (RazorSlices) の配信と問い合わせを受ける。
 見た目は [Blades](https://blades.dev/) (Pico CSS の後継) の部品だけを読み、その上に denpa の [見た目の決まり](https://github.com/danything/denpa/blob/main/docs/design.md) (塗らない・層で浮かせる・動きは CSS だけ) を土台に当てている。
@@ -75,8 +75,8 @@ Docker だけで足りる。Turnstile は Cloudflare のテスト用のキー (�
 
 ```shell
 docker build --target test .   # テスト
-docker build -t corp .
-docker run --rm -p 8080:8080 -e TURNSTILE_SITE_KEY=1x00000000000000000000AA -e TURNSTILE_SECRET=1x0000000000000000000000000000000AA -e CONTACT_WEBHOOK_URL=https://... corp
+docker build -t site .
+docker run --rm -p 8080:8080 -e TURNSTILE_SITE_KEY=1x00000000000000000000AA -e TURNSTILE_SECRET=1x0000000000000000000000000000000AA -e CONTACT_WEBHOOK_URL=https://... site
 ```
 
 http://localhost:8080 。整形は `dotnet format dotnet/Doany.slnx` (CI は `--verify-no-changes` で確かめる)。
@@ -84,7 +84,7 @@ http://localhost:8080 。整形は `dotnet format dotnet/Doany.slnx` (CI は `--
 ## デプロイ
 
 main に push すると GitHub Actions (`.github/workflows/docker.yml`) がイメージを ghcr.io に公開し、
-`deploy/deployment.yaml` のタグを書き換えて push する。Argo CD (danything/gitops の ApplicationSet) が `deploy/` を namespace `corp` に同期する。
+`deploy/deployment.yaml` のタグを書き換えて push する。Argo CD (danything/gitops の ApplicationSet) が `deploy/` を namespace `corp` に同期する (リポジトリは 2026-12 に corp から site に改名した。namespace・Secret の名前は corp のまま)。
 
 - `deploy/httproute.yaml` — Cilium Gateway `doany` の `https-apex` リスナー、`doany.io`
 - `deploy/secrets.sops.yaml` — `SopsSecret` (値は SOPS で暗号化)。Secret `corp-secrets` (`contact-webhook-url`・`turnstile-secret`・`twenty-api-key`) を作る (`twenty-api-key` は無くてもよい)。直すときは管理者の鍵で `sops edit` して push する
