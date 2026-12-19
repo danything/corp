@@ -18,7 +18,7 @@ export function neutralize(value: string): string {
     value
       .replace(/\r\n?/g, "\n")
       // 制御文字を取り除くための正規表現
-      // oxlint-disable-next-line no-control-regex
+      // eslint-disable-next-line no-control-regex
       .replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, "")
       .replace(/[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, "")
       .replaceAll("@", `@${ZWSP}`)

@@ -1,20 +1,8 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>5ym/repo-config", "helpers:pinGitHubActionDigests"],
-  "argocd": {
-    "managerFilePatterns": ["/^deploy/.+\\.yaml$/"]
-  },
-  "packageRules": [
-    {
-      "description": "Dockerfile のイメージ(oven/bun)はダイジェストで固定する。ビルドに使うイメージが Renovate の PR を通してしか変わらないようにする",
-      "matchManagers": ["dockerfile"],
-      "pinDigests": true
-    },
-    {
-      "description": "Bun の版は package.json の packageManager(CI の setup-bun が読む)と Dockerfile の oven/bun の 2 か所にある。同じ PR で上げる",
-      "matchDepNames": ["bun", "oven/bun"],
-      "groupName": "bun",
-      "groupSlug": "bun"
-    }
-  ]
+  "extends": [
+    "github>5ym/repo-config",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
+  ],
+  "argocd": { "managerFilePatterns": ["/^deploy/.+\\.yaml$/"] }
 }

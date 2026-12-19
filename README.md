@@ -78,13 +78,13 @@ bun run dev        # http://localhost:4321 (Astro の開発サーバー。/api/c
 
 ```shell
 PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA bun run build
-TURNSTILE_SECRET=1x0000000000000000000000000000000AA CONTACT_WEBHOOK_URL=https://... bun run start
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA CONTACT_WEBHOOK_URL=https://... bun server.ts
 ```
 
 http://localhost:8080
 
 ```shell
-bun run lint       # bun lint (.oxlintrc.json を読む)・整形の確かめ (bun fmt --check)・型チェック (bun check。.astro は @astrojs/ts-content-mapper で)
+bun run lint       # bun lint (Bun の既定の規則)・整形の確かめ (bun fmt --check)・型チェック (bun check。.astro は @astrojs/ts-content-mapper で)
 bun run format     # bun lint --fix で直せるものを直し、bun fmt で整形する
 bun test           # サーバーのテスト
 bun run build      # dist/ (サイトと .br) と build/server.js

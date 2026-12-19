@@ -1,10 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
   "contentMappers": [
-    {
-      "package": "@astrojs/ts-content-mapper",
-      "extensions": [".astro"]
-    }
+    { "package": "@astrojs/ts-content-mapper", "extensions": [".astro"] }
   ],
   "compilerOptions": {
     "allowJs": false,
@@ -16,12 +13,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": [
-    "src/**/*",
-    "server/**/*",
-    "scripts/**/*",
-    "tests/**/*",
-    "server.ts",
-    "astro.config.ts"
-  ]
+  "include": ["src", "server", "scripts", "tests", "*.ts"]
 }

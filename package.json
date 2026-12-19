@@ -1,17 +1,13 @@
 {
   "name": "corp",
   "type": "module",
-  "version": "0.0.1",
   "private": true,
   "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && bun scripts/precompress.ts && bun build server.ts --target bun --outfile build/server.js",
-    "start": "bun server.ts",
-    "preview": "bun run build && bun server.ts",
     "lint": "bun lint && bun fmt --check && bun check --runExternalCode",
-    "format": "bun lint --fix && bun fmt",
-    "test": "bun test"
+    "format": "bun lint --fix && bun fmt"
   },
   "overrides": {
     "css-what": "^8.1.0"
