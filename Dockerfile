@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # doany.io のイメージ。ASP.NET Core (dotnet/) を Native AOT で 1 つの実行ファイルにする。
 #
-#   docker build -t corp .
+#   docker build -t site .
 #   docker build --target test .   # 単体テストだけ
 
 ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:11.0.101-resolute-aot@sha256:dcff5b9a2df3503e29e1c906b9ae75644083efc2d4ee723070320a59c7d153f9
